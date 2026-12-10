@@ -217,7 +217,7 @@
       vy: rand(-0.004, 0.002),
       size,
       color: mine || Math.random() < 0.35 ? GOLD : IVORY,
-      peak: mine ? 0.85 : rand(0.22, 0.5) * (size / 28 + 0.4),   // 음표보다 또렷하게
+      peak: mine ? 0.85 : rand(0.08, 0.18) * (size / 56 + 0.6),   // 메인 글씨와 함께 읽히지 않게 연하게 (2026-12-10)
       born: performance.now() - (scatter ? rand(0, life) : 0),
       life,
       sway: rand(0, Math.PI * 2),
@@ -324,12 +324,103 @@
       // 영어는 기울인 세리프로 조금 작게 — 한글 낱말과 같은 무게로 보이게
       ctx.font = isLatin(w.text) ? `italic ${Math.round(w.size * 0.9)}px ${serif}` : `${w.size}px ${serif}`;
       ctx.shadowColor = rgba(w.color, Math.min(1, a * 1.6));
-      ctx.shadowBlur = w.size * (w.mine ? 1.1 : 0.7);
+      ctx.shadowBlur = w.size * (w.mine ? 1.1 : w.feel ? 0.7 : 0.35);
       ctx.fillStyle = rgba(w.color, a);
       ctx.fillText(w.text, w.x, y);
       if (w.feel) { w.ha = a; w.hy = y; w.hw = ctx.measureText(w.text).width; }   // 눌렀는지 알아보기 위한 자리
     }
     ctx.shadowBlur = 0;
+  }
+
+  // ---------- 흰띠 주황 물고기 (흰동가리): 멀리서 은은하게, 천천히 유유히 (2026-12-10)
+  const FISH_N = 5;
+  const fish = [];
+  function makeFish(scatter, follow) {
+    const depth = follow ? follow.depth : rand(0, 1);              // 0 = 가까이, 1 = 멀리
+    const dir = follow ? follow.dir : (Math.random() < 0.5 ? 1 : -1);
+    const L = follow ? follow.L * rand(0.7, 0.85) : 50 - depth * 20 + rand(-4, 4);
+    const x = follow ? follow.x - dir * rand(50, 90) : scatter ? rand(0, W) : (dir > 0 ? -80 - rand(0, 300) : W + 80 + rand(0, 300));
+    const y = follow ? follow.baseY + rand(-28, 28) : rand(0.18, 0.88) * H;
+    return { x, baseY: y, y, dir, L, depth, speed: (follow ? follow.speed : rand(0.012, 0.022)) * (1 - depth * 0.35),
+      phase: rand(0, 6.28), yAmp: rand(8, 22), wag: rand(0.005, 0.008), alpha: 0.5 - depth * 0.2, pause: 0 };
+  }
+  function seedFish() {
+    fish.length = 0;
+    for (let i = 0; i < FISH_N; i++) {
+      const f = makeFish(true);
+      fish.push(f);
+      if (i === 1) fish.push(makeFish(true, f));   // 한 쌍은 나란히
+    }
+  }
+  // 한 마리씩 작은 판에 온전히 그린 뒤 통째로 연하게 얹는다 (지느러미와 몸이 겹친 자리가 탁해지지 않게)
+  const fishCv = document.createElement("canvas");
+  const fctx = fishCv.getContext("2d");
+  function fishBody(L, wag) {
+    const S = Math.ceil(L * 1.5 * dpr);
+    if (fishCv.width !== S) { fishCv.width = fishCv.height = S; }
+    fctx.setTransform(dpr, 0, 0, dpr, S / 2 + L * 0.1 * dpr, S / 2);
+    fctx.clearRect(-S, -S, S * 2, S * 2);
+    fishShape(fctx, L, wag);
+    return S;
+  }
+  function fishShape(c, L, wag) {
+    const o = [255, 150, 72], w = [255, 248, 240], k = [70, 40, 36];
+    // 꼬리 (꼬리자루를 축으로 살랑)
+    c.save();
+    c.translate(-L * 0.36, 0); c.rotate(wag);
+    c.fillStyle = rgba(o, 1);
+    c.beginPath(); c.moveTo(0, 0);
+    c.quadraticCurveTo(-L * 0.16, -L * 0.24, -L * 0.26, -L * 0.2);
+    c.quadraticCurveTo(-L * 0.2, 0, -L * 0.26, L * 0.2);
+    c.quadraticCurveTo(-L * 0.16, L * 0.24, 0, 0); c.fill();
+    c.strokeStyle = rgba(k, 0.3); c.lineWidth = Math.max(0.6, L * 0.02); c.stroke();
+    c.restore();
+    // 등지느러미·배지느러미
+    c.fillStyle = rgba(o, 1);
+    c.beginPath(); c.ellipse(-L * 0.02, -L * 0.2, L * 0.22, L * 0.1, -0.1, Math.PI, 0); c.fill();
+    c.beginPath(); c.ellipse(-L * 0.04, L * 0.19, L * 0.14, L * 0.07, 0.15, 0, Math.PI); c.fill();
+    // 몸통 + 흰 띠 세 줄 (몸 안에서만)
+    c.save();
+    c.beginPath(); c.ellipse(0, 0, L * 0.42, L * 0.25, 0, 0, Math.PI * 2);
+    c.fillStyle = rgba(o, 1); c.fill();
+    c.clip();
+    const band = (cx, bw) => {
+      c.fillStyle = rgba(w, 0.95);
+      c.beginPath(); c.ellipse(cx, 0, bw, L * 0.3, 0, 0, Math.PI * 2); c.fill();
+      c.strokeStyle = rgba(k, 0.4); c.lineWidth = Math.max(0.6, L * 0.02); c.stroke();
+    };
+    band(L * 0.2, L * 0.045); band(-L * 0.04, L * 0.06); band(-L * 0.31, L * 0.035);
+    c.restore();
+    // 볼에 비친 햇빛 한 점, 눈
+    c.fillStyle = rgba([255, 230, 190], 0.35);
+    c.beginPath(); c.ellipse(L * 0.06, -L * 0.1, L * 0.16, L * 0.05, -0.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = rgba(k, 0.9);
+    c.beginPath(); c.arc(L * 0.3, -L * 0.04, Math.max(0.9, L * 0.035), 0, Math.PI * 2); c.fill();
+  }
+  function drawFish(t, dt) {
+    if (!fish.length) seedFish();
+    const vis = 0.55 + 0.45 * intensity;
+    ctx.shadowBlur = 0;
+    for (let i = 0; i < fish.length; i++) {
+      const f = fish[i];
+      // 가끔 멈칫했다가 다시 (자연스러운 헤엄)
+      if (f.pause > 0) f.pause -= dt; else if (Math.random() < dt / 9000) f.pause = rand(600, 1800);
+      const go = f.pause > 0 ? 0.25 : 1;
+      f.x += f.dir * f.speed * go * dt;
+      const sway = Math.sin(t * 0.0005 + f.phase);
+      f.y = f.baseY + sway * f.yAmp;
+      if ((f.dir > 0 && f.x > W + 120) || (f.dir < 0 && f.x < -120)) { fish[i] = makeFish(false); continue; }
+      ctx.save();
+      ctx.globalAlpha = f.alpha * vis;
+      if (f.depth > 0.5) ctx.filter = "blur(0.8px)";
+      ctx.translate(f.x, f.y);
+      ctx.scale(f.dir, 1);
+      ctx.rotate(Math.cos(t * 0.0005 + f.phase) * 0.12);   // 오르내릴 때 고개도 살짝
+      const S = fishBody(f.L, Math.sin(t * f.wag * (go < 1 ? 0.5 : 1) + f.phase) * 0.35);
+      ctx.drawImage(fishCv, -S / 2 / dpr - f.L * 0.1, -S / 2 / dpr, S / dpr, S / dpr);
+      ctx.restore();
+    }
+    ctx.globalAlpha = 1; ctx.filter = "none";
   }
 
   let last = performance.now();
@@ -345,6 +436,7 @@
     drawStaves(t);
     drawBubbles(t, dt);
     drawDust(t, dt);
+    drawFish(t, dt);
     drawNotes(t, dt);   // 음표는 낱말 뒤에
     drawWords(t, dt);
     if (!reduce) requestAnimationFrame(frame);
