@@ -1508,7 +1508,7 @@ async function init() {
   $("btn-remote-rec").addEventListener("click", () => post(phase === "recording" ? "/api/stop" : "/api/press"));
   $("btn-remote-done").addEventListener("click", () => finish());
   // 맨 위 '처음으로': 어느 화면에서든 늘 누를 수 있다 (녹음 대기·녹음도 풀고 첫 화면으로)
-  $("btn-home").addEventListener("click", async () => { await post("/api/disarm"); window.I18N.setLang("ko"); show("title"); });
+  if ($("btn-home")) $("btn-home").addEventListener("click", async () => { await post("/api/disarm"); window.I18N.setLang("ko"); show("title"); });
 
   // 스페이스바: 녹음 중이면 말을 마친 것으로 보고 녹음을 끝낸다 (Arduino 모드에서도)
   // 개발용: Arduino 없이 버튼 대기 중에는 버튼을 대신한다 (서버가 --no-arduino / --mock 일 때만)

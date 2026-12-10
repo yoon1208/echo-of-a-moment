@@ -8,9 +8,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-screen="title">
-  <!-- 맨 위 막대 (2026-12-10 리디자인): 작품 이름 + 지금 몇 번째 단계인지. 첫 화면·감정 건지기 화면에서는 숨김 -->
+  <!-- 맨 위 오른쪽 진행 순서: 실에 꿴 작은 유리구슬 (2026-12-10). 첫 화면·감정 건지기 화면에서는 숨김 -->
   <header class="topbar" aria-label="진행 단계">
-    <button type="button" class="btn-home" id="btn-home" data-i18n="back.home">처음으로</button>
     <ol class="stepper" id="stepper">
       <li data-step="choose"><i>1</i><span data-i18n="step.choose">주제</span></li>
       <li data-step="record"><i>2</i><span data-i18n="step.record">녹음</span></li>
@@ -24,21 +23,14 @@
   <!-- 1. 타이틀 -->
   <section id="screen-title" class="screen active" aria-labelledby="title-heading">
     <div class="staff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ripples" aria-hidden="true"><i></i><i></i><i></i></div>
     <h1 id="title-heading" class="title">찰나의 울림</h1>
     <p class="subtitle" data-i18n="title.sub">Echo of a Moment</p>
     <button id="btn-start" class="btn-primary" data-i18n="title.start">시작하기</button>
-    <div class="sea-surface" aria-hidden="true"><i></i><i></i><i></i></div>
-    <div class="sea-waves" aria-hidden="true">
-      <svg class="w1" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 60 Q 90 30 180 60 T 360 60 T 540 60 T 720 60 T 900 60 T 1080 60 T 1260 60 T 1440 60 V160 H0 Z"/></svg>
-      <svg class="w2" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 60 Q 90 30 180 60 T 360 60 T 540 60 T 720 60 T 900 60 T 1080 60 T 1260 60 T 1440 60 V160 H0 Z"/></svg>
-      <svg class="w3" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 60 Q 90 30 180 60 T 360 60 T 540 60 T 720 60 T 900 60 T 1080 60 T 1260 60 T 1440 60 V160 H0 Z"/></svg>
-    </div>
     <div class="lang-menu" id="lang-menu">
     <button type="button" class="lang-toggle" id="lang-toggle" aria-haspopup="true" aria-expanded="false" aria-controls="lang-pick">
-      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3C9.4 5.6 8.2 8.6 8.2 12s1.2 6.4 3.8 9"/></svg>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9M12 3C9.4 5.6 8.2 8.6 8.2 12s1.2 6.4 3.8 9"/></svg>
       <span>Language</span><b id="lang-current">한국어</b>
-      <svg class="lang-chev" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      <svg class="lang-chev" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
     </button>
     <div class="lang-pick" id="lang-pick" role="radiogroup" aria-label="Language · 언어" hidden>
       <button type="button" role="radio" data-lang="ko" lang="ko" aria-checked="true">한국어</button>
@@ -103,7 +95,7 @@
     <div class="result" id="result" hidden>
       <section class="card result-main" aria-label="바다유리 구슬" data-i18n-attr="aria-label:result.aria">
         <p class="bead-return" data-i18n="result.return">당신의 목소리는 바다로 돌아갔어요.<br>남은 건, 파도가 새긴 결뿐이에요.</p>
-        <div class="bead-stage"><div class="bead" id="bead" aria-hidden="true"></div></div>
+        <div class="bead" id="bead" aria-hidden="true"></div>
         <p class="bead-name" id="bead-name">당신의 바다유리 구슬</p>
         <p class="bead-shard" id="bead-shard" hidden></p>
         <p class="bead-color" id="bead-color"><span class="bead-swatch" aria-hidden="true"></span><span><span data-i18n="result.colorLabel">구슬 색 · </span><b id="bead-color-name"></b></span></p>
@@ -155,7 +147,7 @@
     <p class="listen-lead" data-i18n="listen.lead">당신의 구슬이 내는 울림이에요.</p>
     <div class="single-card">
       <section class="card listen" aria-label="내 구슬 노래" data-i18n-attr="aria-label:listen.aria">
-        <div class="bead-stage bead-stage-small"><div class="bead bead-small" aria-hidden="true"></div></div>
+        <div class="bead bead-small" aria-hidden="true"></div>
         <p class="listen-word" id="listen-word" hidden></p>
         <p class="listen-song" id="listen-song"></p>
         <p class="listen-mood" id="listen-mood" hidden></p>
