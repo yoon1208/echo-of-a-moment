@@ -63,7 +63,7 @@ def setup(settings_toml: str) -> str:
                   "key_pc": KEYS.get(_cfg.get("scale", {}).get("key", "C"), 0)},
         "ambient": {"enabled": bool(acfg.get("enabled", True)), "volume": float(acfg.get("volume", 0.5)),
                     "fade_s": float(acfg.get("fade_s", 2.5))},
-        "idle_reset_s": float(_cfg.get("app", {}).get("idle_reset_s", 180)),
+        "idle_reset_s": float(_cfg.get("app", {}).get("idle_reset_s", 300)),
         "reload_after_h": 0,
     }, ensure_ascii=False)
 

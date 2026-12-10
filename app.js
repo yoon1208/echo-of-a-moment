@@ -1459,7 +1459,7 @@ function initFieldSafety() {
   for (const type of ["pointerdown", "keydown", "touchstart", "wheel"]) {
     document.addEventListener(type, () => { lastActivity = Date.now(); }, { passive: true, capture: true });
   }
-  const idleReset = (config.idle_reset_s ?? 180) * 1000;       // 참여자가 자리를 뜨면 첫 화면으로
+  const idleReset = (config.idle_reset_s ?? 300) * 1000;       // 5분 동안 손길이 없으면 첫 화면으로 (2026-12-10: 3분 → 5분)
   const reloadAfter = (config.reload_after_h ?? 3) * 3600e3;   // 오래 켜 둔 화면은 쉬는 동안 새로 고침 (메모리 정리)
   setInterval(async () => {
     const idle = Date.now() - lastActivity;
