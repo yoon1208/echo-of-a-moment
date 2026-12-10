@@ -97,6 +97,7 @@
     <div class="result" id="result" hidden>
       <section class="card result-main" aria-label="바다유리 구슬" data-i18n-attr="aria-label:result.aria">
         <p class="bead-return" data-i18n="result.return">당신의 목소리는 바다로 돌아갔어요.<br>남은 건, 파도가 새긴 결뿐이에요.</p>
+        <p class="bead-erased" id="bead-erased" data-i18n="result.erased">녹음된 목소리는 분석이 끝나자마자 지워졌어요.</p>
         <div class="bead" id="bead" aria-hidden="true"></div>
         <p class="bead-name" id="bead-name">당신의 바다유리 구슬</p>
         <p class="bead-shard" id="bead-shard" hidden></p>
@@ -147,6 +148,7 @@
     <button id="btn-back-bead" class="btn-back" data-i18n="listen.back">구슬 다시 보기</button>
     <h2 id="listen-heading" class="heading" data-i18n="listen.h">나만의 음율</h2>
     <p class="listen-lead" data-i18n="listen.lead">당신의 구슬이 내는 울림이에요.</p>
+    <p class="listen-made" data-i18n="listen.made">당신 목소리의 리듬과 높낮이, 말에 담긴 마음으로 지은 노래예요.</p>
     <div class="single-card">
       <section class="card listen" aria-label="내 구슬 노래" data-i18n-attr="aria-label:listen.aria">
         <div class="bead bead-small" aria-hidden="true"></div>
@@ -177,7 +179,7 @@
        구슬이 인식되면 잠시 뒤 저절로 첫 화면으로 돌아간다 -->
   <section id="screen-place" class="screen" aria-labelledby="place-heading">
     <div class="place-guide">
-      <div class="bead bead-place" id="place-bead" aria-hidden="true"></div>
+      <div class="ensemble" id="place-ensemble" aria-hidden="true"><div class="bead bead-place" id="place-bead"></div></div>
       <h2 id="place-heading" class="heading place-heading" data-i18n="place.h">이제 구슬을 해변(모래 위)<br>원하는 자리에 직접 올려 주세요</h2>
       <p class="place-sub" data-i18n="place.sub">왼쪽에 놓을수록 먼저 울려요.<br>뒷벽에 같은 색 빛이 켜지면 함께 울리기 시작해요.</p>
       <p class="place-count" id="place-count" hidden></p>

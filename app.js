@@ -610,6 +610,28 @@ function rescueWord(b) {
 const PLACE_HOME_MS = 5000;
 const place = { timer: 0, placed: false, homeTimer: 0 };
 
+// 해변에서 함께 울리는 다른 구슬들: 내 구슬 둘레에 작은 구슬로 놓이고, 각자 물결을 내며 겹쳐 울린다 (2026-12-10)
+function drawEnsemble(hexes) {
+  const box = $("place-ensemble");
+  if (!box) return;
+  const shown = hexes.slice(0, 12);
+  const key = shown.join(",");
+  if (box.dataset.key === key) return;   // 같은 구성이면 다시 그리지 않음 (물결이 끊기지 않게)
+  box.dataset.key = key;
+  box.querySelectorAll(".mate").forEach((m) => m.remove());
+  shown.forEach((hex, i) => {
+    const a = (i / Math.max(shown.length, 1)) * Math.PI * 2 - Math.PI / 2 + (i % 2 ? 0.18 : -0.12);
+    const r = 40 + (i % 3) * 5;   // 반지름(%) — 고르게 둘러싸되 조금씩 들쭉날쭉
+    const m = document.createElement("i");
+    m.className = "mate";
+    m.style.setProperty("--c", /^#[0-9a-f]{6}$/i.test(hex || "") ? hex : "#9fd8c8");
+    m.style.left = `${50 + Math.cos(a) * r}%`;
+    m.style.top = `${50 + Math.sin(a) * r * 1.05}%`;
+    m.style.animationDelay = `${(-i * 0.9).toFixed(1)}s`;
+    box.append(m);
+  });
+}
+
 function resetPlace() {
   place.placed = false;
   clearTimeout(place.homeTimer);
@@ -617,6 +639,7 @@ function resetPlace() {
   $("place-state").textContent = t("place.waiting");
   $("place-state").classList.remove("placed");
   $("place-count").hidden = true;
+  drawEnsemble([]);
 }
 
 function startPlace() {
@@ -652,6 +675,7 @@ async function pollPlace() {
     const count = $("place-count");
     count.hidden = others === 0;
     count.textContent = placed ? t("place.countPlaced", others + 1) : t("place.countWait", others);
+    drawEnsemble(st.tracks.filter((t) => (t.state === "placed" || t.state === "fading") && t.id !== mailTrackId).map((t) => t.hex));
   } catch (_) { /* 서버가 잠시 멈춰도 계속 */ }
   if (currentScreen === "place") place.timer = setTimeout(pollPlace, 700);
 }
@@ -833,7 +857,15 @@ function rippleAt(x, y, scale, rings = 3) {
 // 던진 한 마디가 바다에 닿는 순간: 퐁당 소리 + 화면 가운데에서 크게 번지는 물결 다섯 겹
 function splash() {
   wobble();
-  rippleAt(window.innerWidth / 2, window.innerHeight / 2, 16, 5);
+  // 내 말이 울림이 되는 순간 (2026-12-10): 화면 끝까지 번지는 물결 다섯 겹 + 가운데서 퍼지는 은은한 빛
+  const W = window.innerWidth, H = window.innerHeight;
+  rippleAt(W / 2, H / 2, Math.hypot(W, H) / 40 * 1.1, 5);
+  if (rippleLayer && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const f = document.createElement("span");
+    f.className = "splash-glow";
+    f.addEventListener("animationend", () => f.remove());
+    rippleLayer.append(f);
+  }
   playDrop();
 }
 
@@ -1478,6 +1510,7 @@ function initFieldSafety() {
 
 async function init() {
   config = await loadConfig();
+  if (config.raw_deleted === false) $("bead-erased").hidden = true;   // 원본을 남기는 설정이면 '지워졌어요'라고 말하지 않는다
   applySite();
   initFieldSafety();
   initLang();

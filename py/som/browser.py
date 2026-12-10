@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 from typing import Optional
 
 import numpy as np
@@ -65,6 +66,7 @@ def setup(settings_toml: str) -> str:
                     "fade_s": float(acfg.get("fade_s", 2.5))},
         "idle_reset_s": float(_cfg.get("app", {}).get("idle_reset_s", 300)),
         "reload_after_h": 0,
+        "raw_deleted": True,   # 브라우저판은 녹음을 브라우저 안에서만 쓰고 남기지 않는다
     }, ensure_ascii=False)
 
 
@@ -114,7 +116,12 @@ def record(wav: bytes, category: str, prompt: str = "", lang: str = "ko", allowe
     노래 WAV 는 song_wav() 로 따로 받는다 (JSON 에는 song 악보를 담음)."""
     if isinstance(wav, str):   # 브라우저: static-shim.js 가 가상 파일(/tmp/…)에 써 두고 경로만 넘긴다
         with open(wav, "rb") as f:
-            wav = f.read()
+            data = f.read()
+        try:
+            os.remove(wav)   # 읽자마자 가상 파일도 지운다 (결과 화면 "녹음된 목소리는 지워졌어요"가 브라우저판에서도 참이 되게)
+        except OSError:
+            pass
+        wav = data
     try:
         audio, sr = _read_wav(wav)
     except Exception:
