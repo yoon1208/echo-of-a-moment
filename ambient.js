@@ -66,7 +66,7 @@
   // 밝은 화면(첫 화면·감정 건지기 밖)에서는 낮의 물빛으로: 아이보리 → 짙은 파랑, 금빛 → 하늘색 (2026-12-10 리디자인)
   const DARK_SCREENS = ["title", "intro"];
   const DAY = new Map([[IVORY, [26, 79, 181]], [GOLD, [79, 150, 200]], [SEA, [96, 160, 205]]]);
-  const tone = (c) => (DARK_SCREENS.includes(document.body.dataset.screen) ? c : DAY.get(c) || c);
+  const tone = (c) => c;   // 2026-12-10: 모든 화면을 네이비로 통일 → 낮 물빛(DAY)은 쓰지 않음
   const readSerif = () => getComputedStyle(document.documentElement).getPropertyValue("--serif").trim() || "serif";
   let serif = readSerif();   // 언어가 바뀌면 그 언어의 글꼴로 다시 읽는다
 

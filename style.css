@@ -1580,3 +1580,65 @@ body[data-screen="title"] {
 .btn-home:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
 /* 맨 위에 '처음으로'가 생겼으니, 화면 안의 같은 '처음으로'(주제 고르기)는 겹치지 않게 숨김 */
 #screen-choose .btn-back[data-go="title"] { display: none; }
+
+/* =====================================================================================================
+   2026-12-10 수정 4: 시작 뒤 모든 화면을 감정 건지기 화면과 같은 네이비로 통일 (밝은 화면 없앰) · 표지 가운데 구슬 뺌
+   ===================================================================================================== */
+body:not([data-screen="title"]) {
+  --deep: #eef5fc; --ink: #dce9f6; --ink-soft: rgba(214, 230, 246, 0.66); --line: rgba(159, 211, 234, 0.22);
+  --sky-soft: rgba(159, 211, 234, 0.12); --mist: rgba(255, 255, 255, 0.05); --gold: #9fd3ea; --gold-soft: rgba(159, 211, 234, 0.14);
+  --wave-line: rgba(159, 211, 234, 0.16); --wave-idle: rgba(220, 235, 250, 0.22);
+  --glass-bg: rgba(18, 58, 110, 0.36); --glass-line: rgba(159, 211, 234, 0.16);
+  --raise: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 60px -30px rgba(0, 8, 30, 0.75), 0 10px 24px -14px rgba(0, 8, 30, 0.5);
+  --raise-hi: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 36px 70px -30px rgba(0, 8, 30, 0.85), 0 12px 28px -14px rgba(0, 8, 30, 0.6);
+}
+body:not([data-screen="title"]):not([data-screen="intro"]) {
+  background:
+    radial-gradient(ellipse 70% 38% at 50% -6%, rgba(120, 180, 205, 0.32) 0%, rgba(40, 110, 140, 0.12) 45%, rgba(10, 50, 75, 0) 75%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, #0b3247 0%, #072338 28%, #04182a 60%, #020b16 100%);
+  background-color: #020b16; background-attachment: fixed;
+}
+body:not([data-screen="title"]):not([data-screen="intro"]) #ambient { opacity: 1; }
+#screen-title #btn-start { color: #0b2f6b; }
+
+/* 유리 카드: 흰색 → 비치는 네이비 유리 */
+.choice, .choice:hover, .card.result-main, .result > .card.result-main, #screen-listen .card.listen, .card.mail, .color-pick,
+.prompt-sentence, .word, .stepper, .place-state, .btn-home {
+  background: var(--glass-bg); border: 0.5px solid var(--glass-line);
+  -webkit-backdrop-filter: saturate(160%) blur(22px); backdrop-filter: saturate(160%) blur(22px);
+}
+.choice:hover { background: rgba(26, 72, 135, 0.46); border-color: rgba(159, 211, 234, 0.3); }
+.choice::before { background-color: rgba(205, 232, 250, 0.92); }
+.choice::after { border-color: rgba(159, 211, 234, 0.35); background-color: rgba(205, 232, 250, 0.92); }
+.word:hover { border-color: rgba(159, 211, 234, 0.45); }
+.word[aria-pressed="true"] { background: var(--blue-hi); border-color: var(--blue-hi); }
+.btn-home { color: var(--deep); }
+.btn-home:hover { background: rgba(26, 72, 135, 0.55); }
+.btn-home:focus-visible, .choice:focus-visible { outline-color: var(--sky); }
+
+/* 글자 강조색: 파랑 → 하늘 */
+.tag { background: rgba(159, 211, 234, 0.14); color: var(--sky); }
+.listen-song, .reply-from, .reply.waiting::after, .result-main .themes, .result-main .grain summary, .btn-ghost { color: var(--sky); }
+.btn-ghost:hover { color: #fff; background: rgba(255, 255, 255, 0.06); border-color: var(--line); }
+.reply::before { background: rgba(159, 211, 234, 0.5); }
+
+/* 막대·바탕 */
+.progress, .feature-bar { background: rgba(255, 255, 255, 0.1); box-shadow: inset 0 1px 2px rgba(0, 8, 30, 0.4); }
+.btn-primary:disabled, .btn-next:disabled, .btn-next:disabled:hover { background: rgba(255, 255, 255, 0.1); color: rgba(220, 235, 250, 0.4); }
+.mic { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), inset 0 -10px 22px rgba(5, 25, 70, 0.35), 0 26px 50px -20px rgba(47, 110, 224, 0.6),
+  0 0 0 16px rgba(159, 211, 234, 0.07), 0 0 0 17px var(--line); }
+[data-phase="recording"] .mic { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 26px 50px -20px rgba(226, 97, 76, 0.6), 0 0 0 16px rgba(226, 97, 76, 0.1), 0 0 0 17px rgba(226, 97, 76, 0.35); }
+[data-phase="processing"] .mic, [data-phase="done"] .mic, [data-phase="error"] .mic { background: radial-gradient(circle at 36% 30%, #5d7898, #3b5576);
+  box-shadow: 0 0 0 16px rgba(159, 211, 234, 0.07), 0 0 0 17px var(--line); }
+.swatch.fixed i, .swatch[aria-checked="true"] i { box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.25), 0 0 0 4px rgba(7, 35, 56, 0.9), 0 0 0 5px var(--line), 0 8px 18px -6px var(--c); }
+.song-play { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.3), 0 16px 30px -12px rgba(47, 110, 224, 0.7), 0 0 0 8px rgba(159, 211, 234, 0.1); }
+.qr-box, .paper-wrap { box-shadow: 0 0 0 1px rgba(159, 211, 234, 0.25), 0 20px 44px -18px rgba(0, 8, 30, 0.8); }
+.printing { background: rgba(4, 24, 42, 0.96); }
+.place-state.placed { background: var(--blue-hi); }
+.stepper::before { background: rgba(159, 211, 234, 0.2); }
+.stepper i { background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 14%, rgba(255, 255, 255, 0) 32%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.08) 0 55%, rgba(159, 211, 234, 0.3) 100%);
+  box-shadow: inset 0 0 0 0.5px rgba(159, 211, 234, 0.5), 0 1px 2px rgba(0, 8, 30, 0.4); }
+.stepper li.now span, .stepper li span { color: var(--deep); }
