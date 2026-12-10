@@ -1392,3 +1392,28 @@ body .choice:hover .choice-label { text-shadow: 0 0 22px rgba(160, 235, 215, 0.4
 /* 글 뒤를 받치던 짙은 네이비 얼룩 → 바다색에 녹아드는 옅은 청록 그늘 */
 .result > .card.result-main, .card.listen {
   background: radial-gradient(ellipse 60% 55% at 50% 46%, rgba(8, 40, 50, 0.32), rgba(8, 40, 50, 0.12) 60%, rgba(8, 40, 50, 0) 78%); }
+
+/* =====================================================================================================
+   2026-12-10 손글씨 글꼴 (참고: 앨범 트랙리스트 레터링). 모두 OFL, web/fonts 에 들어 있음.
+   - 나눔손글씨 펜: 제목 '찰나의 울림'과 앱이 건네는 말(답장) — 펜으로 꾹꾹 눌러 쓴 편지처럼
+   - 개구: 질문·주제·구슬 이름 같은 짧은 큰 글씨 — 동글동글한 손글씨
+   - 고운돋움: 긴 설명·단추·작은 글씨는 그대로 (읽기 쉽게)
+   ===================================================================================================== */
+@font-face { font-family: "Nanum Pen Script"; src: url("fonts/NanumPenScript-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Gaegu"; src: url("fonts/Gaegu-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Gaegu"; src: url("fonts/Gaegu-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+:root {
+  --pen: "Nanum Pen Script", "Gowun Dodum", "Apple SD Gothic Neo", sans-serif;
+  --hand: "Gaegu", "Gowun Dodum", "Apple SD Gothic Neo", sans-serif;
+}
+.title { font-family: var(--pen); font-weight: 400; font-size: clamp(72px, 13vw, 156px); letter-spacing: 0.02em; padding-left: 0.02em; line-height: 1.05; }
+.reply-text { font-family: var(--pen); font-size: clamp(30px, 3.6vw, 40px); line-height: 1.45; letter-spacing: 0.01em; }
+.heading, .pick-heading, .card-title, .mail-title { font-family: var(--hand); font-weight: 400; letter-spacing: 0; }
+.heading { font-size: clamp(32px, 3.9vw, 46px); }
+.card-title, .mail-title { font-size: 28px; }
+.pick-heading { font-size: 26px; }
+body .choice-label { font-family: var(--hand); font-size: clamp(27px, 2.8vw, 34px); line-height: 1.45; letter-spacing: 0; }
+.status { font-family: var(--hand); font-size: clamp(25px, 3.4vw, 34px); letter-spacing: 0; }
+.bead-name { font-family: var(--hand); font-weight: 700; font-size: clamp(30px, 4vw, 40px); letter-spacing: 0; }
+/* 개구는 글자 사이가 넓어 보여서 살짝 좁힌다 */
+.heading, .pick-heading, .card-title, .mail-title, body .choice-label, .status, .bead-name { letter-spacing: -0.03em; word-spacing: -0.12em; }
