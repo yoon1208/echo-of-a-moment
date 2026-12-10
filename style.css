@@ -1489,3 +1489,5 @@ body:not([data-screen="title"]) #sun { opacity: 0.5; }
 .result > .card.result-main .bead-return { margin-top: 0; }
 /* 2026-12-10 녹음 안내: 버튼 한 번 = 시작, 한 번 더 = 멈춤 — 줄을 나눠 또렷하게 */
 #record-hint { white-space: pre-line; text-align: center; line-height: 1.75; color: rgba(242, 234, 222, 0.82); }
+/* 결과 화면: '남은 건, 파도가 새긴 결뿐이에요'와 구슬 사이를 조금 띄움 */
+.result > .card.result-main .bead-return { margin-bottom: 30px; }
