@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>찰나의 울림</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="title">
+  <!-- 1. 타이틀 -->
+  <section id="screen-title" class="screen active" aria-labelledby="title-heading">
+    <div class="staff" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    <h1 id="title-heading" class="title">찰나의 울림</h1>
+    <p class="subtitle" data-i18n="title.sub">Echo of a Moment</p>
+    <button id="btn-start" class="btn-primary" data-i18n="title.start">시작하기</button>
+    <div class="lang-pick" role="radiogroup" aria-label="Language · 언어">
+      <button type="button" role="radio" data-lang="ko" lang="ko" aria-checked="true">한국어</button>
+      <button type="button" role="radio" data-lang="en" lang="en" aria-checked="false">English</button>
+      <button type="button" role="radio" data-lang="ja" lang="ja" aria-checked="false">日本語</button>
+      <button type="button" role="radio" data-lang="zh" lang="zh" aria-checked="false">中文</button>
+    </div>
+  </section>
+
+  <!-- 1-1. 가라앉은 말들: 작품의 목적을 간접적으로 — 가라앉은 감정을 건져 올리면 날카로운 조각이 둥근 유리구슬이 된다 -->
+  <section id="screen-intro" class="screen" aria-labelledby="intro-hint">
+    <button class="btn-back" data-go="title" data-i18n="back.home">처음으로</button>
+    <div class="intro-sea" id="intro-sea"></div>
+    <div class="intro-hint" id="intro-hint" aria-live="polite">
+      <p class="intro-q" data-i18n="intro.q">2026년, 당신의 기억 가장 깊은 곳에는<br>어떤 감정이 가라앉아 있나요?</p>
+      <p class="intro-sub" id="intro-sub">가장 깊이 남은 감정 세 가지를 눌러, 건져 올려 주세요</p>
+    </div>
+    <div class="intro-message" id="intro-message" hidden>
+      <p class="intro-line" data-i18n="intro.l1">날카로운 조각도<br>파도에 오래 굴려지면 둥근 유리구슬이 돼요.</p>
+      <p class="intro-line" data-i18n="intro.l2">바다에서는 수십 년이 걸리는 일이지만,<br>여기서는 당신의 목소리 10초면 돼요.</p>
+      <p class="intro-ask" data-i18n="intro.ask">그 감정 곁에, 아직 꺼내지 못한<br>한 마디가 있나요?</p>
+      <button type="button" class="btn-primary" id="btn-intro-go" data-i18n="intro.go">이 바다에 던져 볼게요</button>
+    </div>
+    <button type="button" class="btn-ghost intro-skip" id="btn-intro-skip" data-i18n="intro.skip">바로 시작하기</button>
+  </section>
+  <!-- 2. 주제 선택 -->
+  <section id="screen-choose" class="screen" aria-labelledby="choose-heading">
+    <button class="btn-back" data-go="title" data-i18n="back.home">처음으로</button>
+    <h2 id="choose-heading" class="heading" data-i18n="choose.h">어떤 기억을 남길까요?</h2>
+    <div id="choices" class="choices"></div>
+    <p class="note choose-note" id="claude-note" data-i18n="choose.claude" hidden>들려주신 말은 노래와 함께 건넬 한 마디를 쓰기 위해 글자로만 Claude(Anthropic)에 보내져요. 목소리는 보내지 않아요.</p>
+  </section>
+
+  <!-- 2-1. 읽을 문장 / 말할 단어 고르기 -->
+  <section id="screen-prompt" class="screen" aria-labelledby="prompt-heading">
+    <button class="btn-back" data-go="choose" data-i18n="back.rechoose">다시 고르기</button>
+    <h2 id="prompt-heading" class="heading"></h2>
+    <p class="prompt-sentence" id="prompt-sentence" hidden></p>
+    <div class="word-grid" id="word-grid" hidden></div>
+    <div class="prompt-actions">
+      <button type="button" id="btn-other-sentence" class="btn-ghost" data-i18n="prompt.other" hidden>다른 문장 보기</button>
+      <button type="button" id="btn-prompt-ok" class="btn-primary">이 문장으로 할게요</button>
+    </div>
+  </section>
+
+  <!-- 3. 마이크 -->
+  <section id="screen-record" class="screen" data-phase="armed" aria-labelledby="record-status">
+    <button id="btn-rechoose" class="btn-back" data-i18n="back.rechoose">다시 고르기</button>
+    <button id="btn-rerecord" class="btn-back" data-i18n="back.rerecord" hidden>다시 녹음하기</button>
+    <p id="record-category" class="tag"></p>
+    <p id="record-prompt" class="record-prompt" hidden></p>
+
+    <!-- 분석 결과: 기억구슬 -->
+    <div class="result" id="result" hidden>
+      <section class="card result-main" aria-label="바다유리 구슬" data-i18n-attr="aria-label:result.aria">
+        <p class="bead-return" data-i18n="result.return">당신의 목소리는 바다로 돌아갔어요.<br>남은 건, 파도가 새긴 결뿐이에요.</p>
+        <div class="bead" id="bead" aria-hidden="true"></div>
+        <p class="bead-name" id="bead-name">당신의 바다유리 구슬</p>
+        <p class="bead-shard" id="bead-shard" hidden></p>
+        <p class="bead-color" id="bead-color"><span class="bead-swatch" aria-hidden="true"></span><span><span data-i18n="result.colorLabel">구슬 색 · </span><b id="bead-color-name"></b></span></p>
+        <p class="bead-motif" id="bead-motif" hidden></p>
+        <p class="themes" id="themes" hidden></p>
+        <details class="grain">
+          <summary data-i18n="result.grain">파도가 새긴 결 자세히 보기</summary>
+          <dl class="features" id="features"></dl>
+        </details>
+        <p class="note" data-i18n="result.note">구슬 색은 감정이 아니라, 목소리의 소리와 낱말로 정해져요.</p>
+      </section>
+
+      <section class="card color-pick" aria-labelledby="pick-heading" data-only="exhibit">
+        <h3 class="pick-heading" id="pick-heading" data-i18n="pick.h">진열 선반에서 이 색의 구슬을 하나 집어 주세요</h3>
+        <div class="swatches swatches-fixed" id="swatches" aria-hidden="true"></div>
+        <p class="pick-sub" data-i18n="pick.sub"><b id="pick-rec"></b> 구슬을 들고 다음으로 가 주세요.</p>
+      </section>
+
+      <button type="button" id="btn-next" class="btn-primary btn-next" data-i18n="btn.next">구슬을 집었어요 · 내 음율 듣기</button>
+    </div>
+
+    <div class="mic" aria-hidden="true">
+      <span class="mic-ring"></span>
+      <svg viewBox="0 0 24 24" width="64" height="64" fill="none" stroke="currentColor"
+           stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="9" y="2.5" width="6" height="12" rx="3"/>
+        <path d="M5.5 11a6.5 6.5 0 0 0 13 0"/>
+        <path d="M12 17.5V21.5"/>
+        <path d="M8.5 21.5h7"/>
+      </svg>
+    </div>
+
+    <p id="record-status" class="status" aria-live="polite"></p>
+    <p id="record-hint" class="hint"></p>
+    <button type="button" id="btn-remote-rec" class="btn-primary btn-next btn-remote-rec" data-only="remote" hidden>녹음 시작</button>
+
+    <div class="meter" id="meter">
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" id="progress">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <p class="progress-time" data-i18n="progress"><span id="elapsed">0.0</span>초 <span class="muted">/ <span id="total">5</span>초</span></p>
+    </div>
+  </section>
+
+  <!-- 4. 내 구슬 노래 듣기 (혼자) -->
+  <section id="screen-listen" class="screen" aria-labelledby="listen-heading">
+    <button id="btn-back-bead" class="btn-back" data-i18n="listen.back">구슬 다시 보기</button>
+    <h2 id="listen-heading" class="heading" data-i18n="listen.h">나만의 음율</h2>
+    <p class="listen-lead" data-i18n="listen.lead">당신의 구슬이 내는 울림이에요.</p>
+    <div class="single-card">
+      <section class="card listen" aria-label="내 구슬 노래" data-i18n-attr="aria-label:listen.aria">
+        <div class="bead bead-small" aria-hidden="true"></div>
+        <p class="listen-word" id="listen-word" hidden></p>
+        <p class="listen-song" id="listen-song"></p>
+        <p class="listen-mood" id="listen-mood" hidden></p>
+        <figure class="reply" id="listen-reply" aria-live="polite">
+          <blockquote class="reply-text" id="reply-text"></blockquote>
+          <figcaption class="reply-from" data-i18n="reply.from">찰나의 울림이 당신에게</figcaption>
+        </figure>
+        <div class="listen-wave" id="listen-wave" title="누른 곳부터 들어요" data-i18n-attr="title:listen.wave">
+          <canvas id="listen-canvas" aria-hidden="true"></canvas>
+        </div>
+        <button type="button" class="song-play" id="listen-play" aria-label="다시 듣기" data-i18n-attr="aria-label:play.again" disabled>
+          <svg class="icon-play" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>
+          <svg class="icon-pause" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M7.5 5.5h3v13h-3zM13.5 5.5h3v13h-3z" fill="currentColor"/></svg>
+        </button>
+        <p class="listen-time"><span id="listen-now">0:00</span> <span class="muted">/ <span id="listen-len">0:00</span></span></p>
+        <audio id="listen-audio" preload="auto"></audio>
+        <p class="note" data-only="exhibit" data-i18n="listen.note">모래 위에 구슬을 놓으면 다른 울림들과 함께 울려요.</p>
+      </section>
+    </div>
+    <button type="button" id="btn-to-mail" class="btn-primary btn-next" data-only="공모전" data-i18n="btn.toMail">QR 스티커 받기</button>
+    <button type="button" id="btn-to-qr" class="btn-primary btn-next" data-only="과제전 remote" data-i18n="btn.toQr" hidden>QR 받기</button>
+  </section>
+
+  <!-- 6. (마지막) 모래 위에 구슬 직접 올리기 (실물 — 웹캠이 색과 위치를 알아본다. 돌아가는 악보판은 제작자 화면 /studio 에만)
+       구슬이 인식되면 잠시 뒤 저절로 첫 화면으로 돌아간다 -->
+  <section id="screen-place" class="screen" aria-labelledby="place-heading">
+    <div class="place-guide">
+      <div class="bead bead-place" id="place-bead" aria-hidden="true"></div>
+      <h2 id="place-heading" class="heading place-heading" data-i18n="place.h">이제 구슬을 해변(모래 위)<br>원하는 자리에 직접 올려 주세요</h2>
+      <p class="place-sub" data-i18n="place.sub">왼쪽에 놓을수록 먼저 울려요.<br>뒷벽에 같은 색 빛이 켜지면 함께 울리기 시작해요.</p>
+      <p class="place-count" id="place-count" hidden></p>
+      <p class="place-state" id="place-state" aria-live="polite">구슬을 기다리고 있어요…</p>
+      <p class="place-bye muted" id="place-bye" data-i18n="place.bye" hidden>잠시 후 처음 화면으로 돌아가요</p>
+    </div>
+  </section>
+
+  <!-- 5-공모전. 뽑힐 스티커 미리 보기 + 프린트하기 (구슬 올리기 전에) -->
+  <section id="screen-mail" class="screen" aria-labelledby="share-heading">
+    <button id="btn-back-listen" class="btn-back" data-i18n="place.back">내 음율 다시 듣기</button>
+    <div class="single-card">
+      <div class="card mail qr-card">
+        <h3 class="mail-title" id="share-heading" data-i18n="mail.h">유리병 편지처럼 담아 가세요</h3>
+        <p class="mail-sub" data-i18n="mail.sub">QR을 찍으면 내 구슬과 음율을 다시 들을 수 있어요. 이름이나 연락처는 담기지 않아요.</p>
+        <div class="paper-wrap"><canvas class="paper" id="paper" role="img" aria-label="인쇄될 종이 미리 보기" data-i18n-attr="aria-label:mail.paper"></canvas></div>
+        <p class="qr-note muted" data-i18n="mail.qrNote">QR 코드는 이 노트북과 같은 와이파이에서 열려요.</p>
+        <p class="mail-error" id="mail-error" role="alert"></p>
+      </div>
+    </div>
+    <div class="mail-actions">
+      <button type="button" id="btn-print" class="btn-primary btn-next">프린트하기</button>
+      <button type="button" id="btn-skip-print" class="btn-ghost btn-next" data-i18n="btn.skipPrint">프린트하지 않고 넘어가기</button>
+    </div>
+    <div class="printing" id="printing" role="status" aria-live="polite" hidden>
+      <svg class="printer-icon" viewBox="0 0 120 120" width="150" height="150" aria-hidden="true">
+        <g class="printer-paper">
+          <rect x="36" y="44" width="48" height="64" rx="2" fill="#fbf7ec"/>
+          <path d="M43 60h34M43 70h26M43 80h34M43 90h18" stroke="#8d8676" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <rect class="printer-mask" x="20" y="0" width="80" height="46"/>
+        <rect x="18" y="20" width="84" height="30" rx="7" fill="#c9a96b"/>
+        <rect x="30" y="42" width="60" height="5" rx="2.5" fill="#05070d"/>
+        <circle cx="88" cy="31" r="3.5" fill="#05070d"><animate attributeName="opacity" values="1;0.2;1" dur="0.9s" repeatCount="indefinite"/></circle>
+      </svg>
+      <p class="printing-text" data-i18n="printing">프린트 중…</p>
+    </div>
+  </section>
+
+  <!-- 5-과제전. 프린터 없이 화면에 띄운 QR 을 휴대폰 카메라로 찍어 가기 → 구슬 올리기 -->
+  <section id="screen-qr" class="screen" aria-labelledby="qr-heading">
+    <button id="btn-back-listen-qr" class="btn-back" data-i18n="place.back">내 음율 다시 듣기</button>
+    <div class="single-card">
+      <div class="card mail qr-card qr-screen">
+        <h3 class="mail-title" id="qr-heading" data-i18n="qr.h">휴대폰 카메라로 QR을 찍어 가세요</h3>
+        <p class="mail-sub" data-i18n="qr.sub">유리병 편지처럼, 내 구슬과 음율을 언제든 다시 들을 수 있어요. 이름이나 연락처는 담기지 않아요.</p>
+        <div class="qr-box" id="qr-box" role="img" aria-label="내 구슬 노래로 가는 QR 코드" data-i18n-attr="aria-label:qr.aria"></div>
+        <p class="qr-note muted" id="qr-note" data-i18n="qr.note">인터넷이 되는 곳이면 어디서든 열려요.</p>
+        <p class="mail-error" id="qr-error" role="alert"></p>
+      </div>
+    </div>
+    <div class="mail-actions">
+      <button type="button" id="btn-qr-done" class="btn-primary btn-next" data-only="exhibit" data-i18n="btn.qrDone">다 찍었어요 · 구슬 올리러 가기</button>
+      <a id="qr-link" class="btn-primary btn-next" data-only="remote" target="_blank" rel="noopener" data-i18n="remote.open" hidden>내 페이지 열기 ↗</a>
+      <button type="button" id="btn-remote-done" class="btn-ghost btn-next" data-only="remote" data-i18n="remote.done" hidden>처음으로</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span id="conn" class="conn" data-i18n="conn">연결 중…</span>
+    <span id="dev-hint" class="dev-hint" data-i18n="devhint" hidden>개발용: 스페이스바 = 버튼</span>
+  </footer>
+
+  <script src="static-shim.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="bead3d.js"></script>
+  <script src="i18n.js"></script>
+  <script src="ambient.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

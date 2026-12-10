@@ -1,0 +1,1 @@
+["som/__init__.py", "som/analysis.py", "som/bead.py", "som/meaning.py", "som/emotion.py", "som/music.py", "som/synth.py", "som/instruments.py", "som/reply.py", "som/ambient.py", "som/config.py", "som/browser.py", "segno/__init__.py", "segno/cli.py", "segno/consts.py", "segno/encoder.py", "segno/helpers.py", "segno/utils.py", "segno/writers.py"]
