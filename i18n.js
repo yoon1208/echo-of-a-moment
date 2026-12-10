@@ -336,7 +336,7 @@
   // 구슬 문양 설명 (bead3d.js info) — 한국어는 원래 문장, 다른 언어는 종류(kind)로 새로 쓴다
   function motifLine(i) {
     if (lang === "ko") return i.motifKind === "abstract"   // 부가 설명은 한 줄만 (목소리 결은 '파도가 새긴 결'에 따로 있음, 2026-12-10)
-      ? `목소리의 높낮이와 빠르기로 그린 무늬${i.auraWhy ? ` · '${i.auraWhy}'의 ${i.aura}` : ""}.`
+      ? "목소리의 높낮이와 빠르기로 그린 무늬"   // 덧붙임·마침표 없이 이 한 줄로 끝 (2026-12-10)
       : `${i.why} 그린 ${i.motif}${i.auraWhy ? ` · '${i.auraWhy}'의 ${i.aura}` : ""}.`;
     if (MORE[lang]) {
       const mn = MORE_NAMES[lang];
