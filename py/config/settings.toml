@@ -86,7 +86,7 @@ sample_rate = 44100
 # 곡 분위기: "ballad" (유재하 '사랑하기 때문에' 같은 몽글몽글한 발라드) / "citypop" (우타다 히카루 'Automatic' 같은 시티팝·R&B)
 #            / "basic" (아래 값 그대로: C장조 C–Am–F–G). 고른 분위기의 [styles.<이름>] 값이 아래 값을 덮어쓴다.
 # 바꾼 뒤 다시 켜면 판 위의 노래도 새 분위기의 코드에 다시 맞춘다. 한 악보(한 판)에는 한 분위기만 쓴다.
-style = "ballad"
+style = "seasons"              # 2026-12-10: 멀리서 들려오는 풍경 같은 펠트 피아노 로파이 (ballad·citypop 도 그대로 쓸 수 있음)
 bpm = 72                       # 루프 길이에 마디가 딱 떨어지게 살짝 고쳐 씀 (25초 → 8마디 32박 = 76.8 BPM)
 beats_per_bar = 4
 progression = ["I", "vi", "IV", "V"]   # 마디마다 바뀌는 코드, 루프 동안 반복 ([scale] key = C 이면 C–Am–F–G)
@@ -245,6 +245,17 @@ syncopation = 0.0              # 정박 위주
 legato = 1.0                   # 음과 음을 이어서
 legato_arousal = 0.15
 
+[styles.seasons]               # 2026-12-10: 계절이 지나가는 창밖 풍경, 멀리서 들려오는 기억 — 펠트 피아노·로파이·앰비언트 결
+key = "Db"                     # 따뜻하고 흐릿한 조성
+bpm = 64                       # 느리게, 숨 쉬듯
+progression = ["IVmaj7", "iii7", "vi7", "Imaj7", "ii7", "iii7", "IVmaj7", "V7sus4"]   # G♭maj7–Fm7–B♭m7–D♭maj7–E♭m7–Fm7–G♭maj7–A♭7sus4 (내려앉았다가 끝내 다 풀리지 않는 진행)
+melody_scale = "major"         # 7음 모두 — 4음·7음이 지나가며 살짝 부딪히는 사람 냄새 (5음 음계는 너무 매끈해서 기계 같음)
+instruments = ["piano", "epiano", "harp", "guitar", "cello", "violin", "flute", "bass"]
+density = 0.85                 # 음 사이에 여백을
+syncopation = 0.2              # 박보다 아주 조금 늦거나 이르게 들어가는 음이 가끔
+legato = 1.0
+legato_arousal = 0.15
+
 [styles.citypop]               # 우타다 히카루 'Automatic' 결: 로즈 피아노·베이스·드럼, 메이저7–속7–마이너7 진행, 엇박 그루브
 key = "F"
 bpm = 112                      # → 12마디 115.2 BPM
@@ -264,7 +275,7 @@ enabled = true
 max_adjust_semitones = 2       # 한 음을 최대 몇 반음까지 옮길지 (2026-10-19: 1 → 2, 미세 조정이 아니라 적당히)
 adjust_ratio = 1.0             # 거친 충돌 중 이 비율만큼 고친다 (2026-10-19: 0.5 → 1.0 = 전부)
 harsh_intervals = [1, 6, 11]   # 거친 음정: 단2도(단9도)·트라이톤·장7도 (반음 수를 12로 나눈 나머지)
-close_intervals = [2, 10]      # 한 옥타브 안에서 close_min_overlap_s 넘게 겹치면 고치는 음정: 장2도·단7도
+close_intervals = []           # 2026-12-10: 장2도·단7도 부딪힘은 고치지 않고 남긴다 (약간의 불협화음이 사람답고 따뜻하다). 예전 값 [2, 10]
 close_min_overlap_s = 0.25
 fallback_semitones = 7          # 2반음 안에 깨끗한 자리가 없으면 이만큼 안의 코드 음으로, 그래도 없으면 그 음은 쉼표 (0 = 끔)
 log_adjustments = true         # data/logs/harmony.log

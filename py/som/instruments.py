@@ -7,7 +7,7 @@
   샘플 파일 없이 numpy 로 합성한다 (인터넷·추가 설치 불필요).
   - 통기타·베이스·하프: 뜯는 현 (Karplus–Strong)
   - 바이올린·첼로: 활로 켜는 현 (톱니파 배음 + 비브라토 + 천천히 차오르는 어택)
-  - 피아노: 살짝 어긋난 배음(현의 강성) + 해머 소리, 건반을 떼면 빨리 줄어듦
+  - 피아노: 펠트 피아노 — 두 현이 조금 어긋나 일렁이고, 높은 배음은 금방 사그라들며, 페달처럼 길게 남음
   - 일렉트릭 피아노(로즈): FM 합성 — 치는 순간 밝은 '띵', 곧 둥글고 따뜻한 소리 + 느린 트레몰로
   - 플루트: 사인파 위주 + 숨소리 + 비브라토 / 마림바: 나무 막대 배음(1 : 3.9 : 9.2), 짧게 울림
   - 드럼: 킥(내려가는 사인), 스네어(잡음 + 몸통 음), 하이햇(고음 잡음)
@@ -20,7 +20,7 @@ from typing import Optional
 import numpy as np
 
 # 합성 방식별 놓는 소리(release) 길이
-RELEASE_S = {"piano": 0.35, "epiano": 0.3, "guitar": 0.25, "bass": 0.2, "harp": 0.6, "violin": 0.25, "cello": 0.3,
+RELEASE_S = {"piano": 0.9, "epiano": 0.45, "guitar": 0.25, "bass": 0.2, "harp": 0.6, "violin": 0.25, "cello": 0.3,
              "flute": 0.18, "marimba": 0.3, "drums": 0.0}
 LOW_PITCHED = {"bass", "cello"}
 
@@ -81,8 +81,8 @@ def _bowed(freq: float, n: int, sr: int, dur: float, attack: float, partials: in
     for k in range(1, partials + 1):
         if freq * k > sr / 2.2:
             break
-        body = 1.0 + 0.8 * math.exp(-((freq * k - 2800) / 900) ** 2)   # 몸통 공명(현악기 특유의 밝음)
-        x += body / k * np.sin(k * phase)
+        body = 1.0 + 0.5 * math.exp(-((freq * k - 2400) / 900) ** 2)   # 몸통 공명 (2026-12-10 덜 쨍하게)
+        x += body / k ** 1.35 * np.sin(k * phase)
     x += 0.02 * rng.standard_normal(n)           # 활 마찰
     env = np.clip(t / max(attack, 0.01), 0, 1) ** 1.5
     off = t > dur
@@ -91,30 +91,42 @@ def _bowed(freq: float, n: int, sr: int, dur: float, attack: float, partials: in
 
 
 def _piano(freq: float, n: int, sr: int, dur: float, rng) -> np.ndarray:
+    """펠트 피아노 (2026-12-10): 해머에 천을 덧댄 듯 둥글고 가까운 소리.
+    한 음에 현 두 가닥이 아주 조금 어긋나 천천히 일렁이고(사람이 조율한 피아노처럼), 높은 배음은 금방 사그라든다.
+    해머 대신 '톡' 하는 부드러운 펠트 소리와 건반이 눌리는 작은 나무 소리, 페달을 밟은 듯 길게 남는 울림."""
     t = np.arange(n) / sr
-    tau0 = 1.6 * (220.0 / freq) ** 0.5           # 낮은 음일수록 오래 울림
+    tau0 = 2.4 * (220.0 / freq) ** 0.5           # 낮은 음일수록 오래 울림
+    soft = min(1.0, (330.0 / freq) ** 0.35)      # 높은 음은 더 여리고 둥글게
     x = np.zeros(n)
-    for k in range(1, 9):
-        fk = k * freq * math.sqrt(1 + 0.0004 * k * k)
-        if fk > sr / 2.2:
+    beat = rng.uniform(0.6, 1.6)                 # 두 현의 어긋남 (센트) — 음마다 조금씩 다르게
+    for k in range(1, 8):
+        fk = k * freq * math.sqrt(1 + 0.0003 * k * k)
+        if fk > sr / 2.4:
             break
-        x += (1 / k ** 1.3) * np.exp(-t / (tau0 / k ** 0.6)) * np.sin(2 * np.pi * fk * t + rng.uniform(0, 6.28))
-    hammer = rng.standard_normal(min(n, int(0.006 * sr))) * 0.3
-    x[:len(hammer)] += hammer * np.linspace(1, 0, len(hammer))
-    a = max(1, int(0.003 * sr))
+        amp = (1 / k ** 1.9) * (1.0 if k == 1 else soft)
+        env = np.exp(-t / (tau0 / k ** 0.9))
+        ph = rng.uniform(0, 6.28)
+        d = 2 ** (beat / 1200)
+        x += amp * env * 0.5 * (np.sin(2 * np.pi * fk * t + ph) + np.sin(2 * np.pi * fk * d * t + ph + 0.4))
+    m = min(n, int(0.03 * sr))                   # 펠트가 닿는 '톡' (낮게 걸러진 잡음)
+    felt = np.convolve(rng.standard_normal(m), np.ones(24) / 24, mode="same") * 0.5
+    x[:m] += felt * np.exp(-np.arange(m) / (0.006 * sr))
+    k_n = min(n, int(0.012 * sr))                # 건반 바닥에 닿는 작은 나무 소리
+    x[:k_n] += 0.03 * np.sin(2 * np.pi * 180 * t[:k_n]) * np.exp(-t[:k_n] / 0.004)
+    a = max(1, int(0.006 * sr))
     x[:a] *= np.linspace(0, 1, a)
     off = t > dur
-    x[off] *= np.exp(-(t[off] - dur) / (RELEASE_S["piano"] / 3))   # 건반을 떼면 댐퍼가 내려옴
+    x[off] *= np.exp(-(t[off] - dur) / (RELEASE_S["piano"] / 3))   # 페달을 반쯤 밟은 듯 천천히 놓음
     return x
 
 
 def _epiano(freq: float, n: int, sr: int, dur: float, rng) -> np.ndarray:
     t = np.arange(n) / sr
     tau = 1.8 * (220.0 / freq) ** 0.4
-    index = 0.3 + 1.4 * np.exp(-t / 0.18) * min(1.0, (440.0 / freq) ** 0.5)   # 높은 음은 덜 쨍하게
+    index = 0.2 + 0.9 * np.exp(-t / 0.15) * min(1.0, (440.0 / freq) ** 0.5)   # 높은 음은 덜 쨍하게 (2026-12-10 더 둥글게)
     ph = rng.uniform(0, 6.28)
     x = np.sin(2 * np.pi * freq * t + ph + index * np.sin(2 * np.pi * freq * t))
-    x += 0.15 * np.exp(-t / 0.05) * np.sin(2 * np.pi * 7.0 * freq * t) if freq * 7 < sr / 2.2 else 0.0  # 금속 막대(tine)
+    x += 0.07 * np.exp(-t / 0.04) * np.sin(2 * np.pi * 7.0 * freq * t) if freq * 7 < sr / 2.2 else 0.0  # 금속 막대(tine)
     x *= np.exp(-t / tau) * (1 + 0.12 * np.sin(2 * np.pi * 4.5 * t))
     a = max(1, int(0.003 * sr))
     x[:a] *= np.linspace(0, 1, a)
@@ -162,9 +174,10 @@ def _drum(piece: str, n: int, sr: int, rng) -> np.ndarray:
     return 0.35 * hat * np.exp(-t / 0.035)
 
 
-def note_audio(inst: str, midi: int, piece: str, dur: float, attack: float, n: int, sr: int, rng) -> np.ndarray:
-    """음 하나. inst 는 악기 이름, piece 는 드럼일 때 kick/snare/hat."""
-    freq = 440.0 * 2 ** ((midi - 69) / 12)
+def note_audio(inst: str, midi: int, piece: str, dur: float, attack: float, n: int, sr: int, rng,
+               cents: float = 0.0) -> np.ndarray:
+    """음 하나. inst 는 악기 이름, piece 는 드럼일 때 kick/snare/hat. cents: 사람 손처럼 아주 조금 어긋난 음높이."""
+    freq = 440.0 * 2 ** ((midi - 69 + cents / 100) / 12)
     if inst == "drums":
         return _drum(piece, n, sr, rng)
     if inst == "guitar":

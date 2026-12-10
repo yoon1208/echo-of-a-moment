@@ -379,8 +379,8 @@ def _voice(timbre: str, freq: float, n: int, sr: int, attack_s: float) -> np.nda
     return x
 
 
-ROOM_TAIL_S = 1.6     # 모두가 함께 쓰는 '방'의 울림 길이
-ROOM_WET = 0.28       # 울림의 비율
+ROOM_TAIL_S = 2.4     # 모두가 함께 쓰는 '방'의 울림 길이 (2026-12-10 1.6 → 2.4: 멀리서 들려오는 풍경처럼)
+ROOM_WET = 0.34       # 울림의 비율
 BALANCE_RMS_DB = 20.0  # 노래마다 '평균 크기(RMS)'를 최대 음량보다 이만큼 낮게 맞춤 → 악기끼리 크기가 고르다
 
 
@@ -403,6 +403,54 @@ def _add_room(x: np.ndarray, sr: int) -> np.ndarray:
     return (1 - ROOM_WET) * x + ROOM_WET * wet * (np.max(np.abs(x)) / (np.max(np.abs(wet)) or 1.0))
 
 
+# 사람이 연주한 느낌 (2026-12-10): 기계처럼 딱 맞는 박·세기·음높이를 조금씩 흐트러뜨리고, 낡은 테이프처럼 데운다.
+# 같은 노래는 언제 다시 그려도 똑같이 흐트러진다 (노래마다 정해진 씨앗).
+HUMAN_TIME_S = 0.011  # 박에서 앞뒤로 어긋나는 정도 (표준편차)
+HUMAN_GAIN_DB = 1.3   # 셈여림의 흔들림
+HUMAN_CENTS = 3.0     # 음높이의 미세한 어긋남
+ROLL_S = 0.024        # 같은 순간 누른 화음은 아래 음부터 살짝 굴려서 (손가락이 하나씩 닿듯)
+TAPE_WOW = (0.55, 0.0008)      # 테이프가 천천히 늘어지는 흔들림 (Hz, 초) ≈ ±4센트
+TAPE_FLUTTER = (6.1, 0.00005)  # 빠르고 아주 작은 떨림
+TAPE_TONE_HZ = 6000.0          # 높은 소리를 부드럽게 깎는 자리 (낡은 테이프의 둥근 고음)
+TAPE_DRIVE = 1.25              # 테이프에 살짝 눌린 따뜻한 포화
+
+
+def _humanize(song: Song, seed: int) -> list:
+    """음마다 (시작 어긋남 초, 세기 dB, 센트). 드럼은 박을 지키도록 덜 흔든다."""
+    rng = np.random.default_rng(seed ^ 0x5EA5)
+    drums = song.instrument == "drums"
+    out = []
+    groups: dict = {}
+    for i, note in enumerate(song.notes):
+        groups.setdefault(round(note.start_s, 3), []).append(i)
+    roll = [0.0] * len(song.notes)
+    if not drums:
+        for idxs in groups.values():
+            if len(idxs) > 1:
+                for k, i in enumerate(sorted(idxs, key=lambda j: song.notes[j].midi)):
+                    roll[i] = k * ROLL_S
+    for i, note in enumerate(song.notes):
+        dt = float(np.clip(rng.normal(0, HUMAN_TIME_S * (0.4 if drums else 1.0)), -0.025, 0.025)) + roll[i]
+        if note.start_s + dt < 0:
+            dt = -note.start_s
+        out.append((dt, float(rng.normal(0, HUMAN_GAIN_DB)), 0.0 if drums else float(rng.normal(0, HUMAN_CENTS))))
+    return out
+
+
+def _tape(x: np.ndarray, sr: int, seed: int) -> np.ndarray:
+    """천천히 늘어지는 테이프(wow·flutter) + 둥근 고음 + 살짝 눌린 포화."""
+    rng = np.random.default_rng(seed ^ 0x7A9E)
+    n = len(x)
+    t = np.arange(n) / sr
+    d = sum(depth * np.sin(2 * np.pi * hz * t + rng.uniform(0, 6.28)) for hz, depth in (TAPE_WOW, TAPE_FLUTTER))
+    y = np.interp(t - d - 0.001, t, x, left=0.0)
+    size = 1 << int(np.ceil(np.log2(n)))
+    f = np.fft.rfftfreq(size, 1 / sr)
+    y = np.fft.irfft(np.fft.rfft(y, size) / np.sqrt(1 + (f / TAPE_TONE_HZ) ** 4), size)[:n]
+    p = float(np.max(np.abs(y))) or 1.0
+    return np.tanh(TAPE_DRIVE * y / p) / math.tanh(TAPE_DRIVE) * p
+
+
 def render(song: Song, peak_dbfs: float = -6.0) -> np.ndarray:
     """peak_dbfs: 노래에 자기 음량(song.peak_dbfs)이 없을 때 쓰는 최대 음량.
     악기로 지은 노래(version 2)는 함께 쓰는 방의 울림을 더하고(꼬리 ROOM_TAIL_S 만큼 길어짐),
@@ -413,15 +461,17 @@ def render(song: Song, peak_dbfs: float = -6.0) -> np.ndarray:
     out = np.zeros(total)
     inst = song.instrument
     release = instruments.RELEASE_S.get(inst, 0.3) if inst else OLD_RELEASE_S[song.timbre]
-    rng = np.random.default_rng(zlib.crc32(f"{song.base_midi}|{len(song.notes)}|{song.length_s}".encode()))
-    for note in song.notes:
-        start = int(note.start_s * sr)
+    seed = zlib.crc32(f"{song.base_midi}|{len(song.notes)}|{song.length_s}".encode())
+    rng = np.random.default_rng(seed)
+    human = _humanize(song, seed) if roomy else [(0.0, 0.0, 0.0)] * len(song.notes)
+    for note, (dt, dg, cents) in zip(song.notes, human):
+        start = int((note.start_s + dt) * sr)
         if start >= total:
             continue
         if inst:
             ring = 0.5 if inst == "drums" else note.dur_s + release
             n = min(total - start, int(ring * sr))
-            x = instruments.note_audio(inst, note.midi, note.fit, note.dur_s, song.attack_s, n, sr, rng)
+            x = instruments.note_audio(inst, note.midi, note.fit, note.dur_s, song.attack_s, n, sr, rng, cents)
             edge = min(n, int(0.01 * sr))  # 잘리는 끝은 10ms 동안 부드럽게
             x[n - edge:] *= np.linspace(1.0, 0.0, edge)
         else:  # 예전 음색 (soft / bell / pluck)
@@ -431,9 +481,11 @@ def render(song: Song, peak_dbfs: float = -6.0) -> np.ndarray:
                 off = int(note.dur_s * sr)
                 if off < n:
                     x[off:] *= np.exp(-np.arange(n - off) / (release / 3 * sr))
-        out[start:start + n] += 10 ** (note.gain_db / 20) * x
+        out[start:start + n] += 10 ** ((note.gain_db + dg) / 20) * x
     if roomy:
         out = _add_room(out, sr)
+        if inst != "drums":
+            out = _tape(out, sr, seed)
     fade = min(total, int(0.05 * sr))  # 끝 50ms 는 부드럽게 0 으로
     out[total - fade:] *= np.linspace(1.0, 0.0, fade)
     peak = float(np.max(np.abs(out))) or 1.0
