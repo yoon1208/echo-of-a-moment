@@ -1487,3 +1487,5 @@ body:not([data-screen="title"]) #sun { opacity: 0.5; }
 .has-result .status { margin-bottom: 6px; }
 .result > .card.result-main { padding-top: 0; }
 .result > .card.result-main .bead-return { margin-top: 0; }
+/* 2026-12-10 녹음 안내: 버튼 한 번 = 시작, 한 번 더 = 멈춤 — 줄을 나눠 또렷하게 */
+#record-hint { white-space: pre-line; text-align: center; line-height: 1.75; color: rgba(242, 234, 222, 0.82); }
