@@ -1164,3 +1164,132 @@ body:not([data-screen="title"]):not([data-screen="intro"]) .topbar { opacity: 1;
 .btn-back { z-index: 20; }
 #screen-intro .intro-sea { z-index: 0; }
 .footer { display: none; }
+
+/* =====================================================================================================
+   2026-12-10 유리·비눗방울 디자인 (참고 이미지 5장) — 밤바다 분위기·둥근 글씨·화면 배치는 그대로
+   PICTURE  비눗방울 유리: 속이 비치는 구 + 무지갯빛 테두리 → 첫 화면 큰 방울, 마이크, 주 단추 (대담한 건 이것 하나)
+   QUIET    배경에 아주 가는 비단 물결선 · 판은 겹친 유리 + 아래 가장자리에 가는 푸른 빛 한 줄
+   COLOUR   심해 네이비 #071a3c → #020814 · 글자 진주빛 #e9edf3 · 강조 달빛 파랑 #a9c8f0 · 녹음 중만 산호빛 그대로
+   ===================================================================================================== */
+:root {
+  --ink: #e9edf3; --ink-soft: rgba(222, 230, 242, 0.6);
+  --gold: #a9c8f0; --gold-soft: rgba(169, 200, 240, 0.14); --gold-glow: rgba(120, 170, 255, 0.35);
+  --line: rgba(190, 210, 245, 0.22); --glass: rgba(12, 30, 66, 0.5);
+  --rim: conic-gradient(from 210deg, rgba(150, 255, 225, 0.6), rgba(130, 170, 255, 0.12) 22%, rgba(235, 170, 255, 0.55) 42%,
+    rgba(255, 255, 255, 0.06) 62%, rgba(150, 215, 255, 0.5) 82%, rgba(150, 255, 225, 0.6));
+  --pane: linear-gradient(162deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.012) 42%), rgba(10, 26, 62, 0.52);
+  --edge-glow: linear-gradient(90deg, rgba(120, 180, 255, 0), rgba(140, 195, 255, 0.75), rgba(120, 180, 255, 0));
+}
+body {
+  background:
+    radial-gradient(ellipse 65% 36% at 50% -8%, rgba(130, 170, 235, 0.28) 0%, rgba(60, 100, 190, 0.1) 45%, rgba(20, 40, 90, 0) 75%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, #0b2452 0%, #081b40 30%, #04102a 62%, #020814 100%);
+  background-color: #020814; background-attachment: fixed;
+}
+
+/* ---------- 비단 물결선 ---------- */
+#silk { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.9; transition: opacity 1.2s ease; }
+#silk path { fill: none; stroke: rgb(190, 210, 255); stroke-width: 0.6; vector-effect: non-scaling-stroke; }
+#silk .silk-a { opacity: 0.16; animation: silk-sway 26s ease-in-out infinite alternate; transform-origin: 50% 70%; }
+#silk .silk-b { opacity: 0.11; animation: silk-sway 34s ease-in-out infinite alternate-reverse; transform-origin: 80% 20%; }
+@keyframes silk-sway { to { transform: translate(-2%, 1.5%) scaleY(1.06) skewX(-2deg); } }
+body:not([data-screen="title"]) #silk { opacity: 0.55; }
+
+/* ---------- 비눗방울 유리 (공통 테두리) ---------- */
+.bubble::before, .mic::before, .btn-primary::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); mask-composite: exclude;
+}
+.bubble::after, .mic::after {   /* 방울 안쪽에 휘감기는 빛 한 줄 */
+  content: ""; position: absolute; inset: 7%; border-radius: 50%; pointer-events: none; border: 1.5px solid transparent;
+  border-top-color: rgba(190, 255, 232, 0.42); border-left-color: rgba(205, 190, 255, 0.22); transform: rotate(-28deg); filter: blur(0.7px);
+}
+
+/* 첫 화면: 큰 비눗방울 · 작은 푸른 물방울 */
+.bubbles { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.bubble { position: absolute; border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0) 60%, rgba(170, 200, 255, 0.07) 76%, rgba(225, 238, 255, 0.2) 99%),
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 20%);
+  animation: bubble-drift 22s ease-in-out infinite alternate; }
+.b1 { width: min(44vmin, 470px); aspect-ratio: 1; left: 6%; top: 8%; }
+.b2 { width: min(17vmin, 190px); aspect-ratio: 1; left: 21%; top: 62%; animation-duration: 17s; animation-delay: -6s; }
+.b3 { width: min(9vmin, 96px); aspect-ratio: 1; right: 13%; top: 18%; animation-duration: 19s; animation-delay: -3s; opacity: 0.8; }
+.drop { position: absolute; border-radius: 50%; aspect-ratio: 1;
+  background: radial-gradient(circle at 34% 30%, rgba(170, 215, 255, 0.95) 0 7%, rgba(80, 140, 240, 0.55) 26%, rgba(30, 80, 190, 0.22) 62%, rgba(20, 60, 160, 0) 72%);
+  box-shadow: 0 0 24px rgba(70, 130, 255, 0.25); animation: bubble-drift 15s ease-in-out infinite alternate; }
+.d1 { width: 64px; right: 24%; bottom: 14%; }
+.d2 { width: 26px; right: 16%; bottom: 26%; animation-delay: -4s; }
+.d3 { width: 18px; left: 44%; bottom: 20%; animation-delay: -8s; }
+.d4 { width: 12px; right: 33%; top: 30%; animation-delay: -2s; }
+@keyframes bubble-drift { to { transform: translate(1.2vw, -2.4vh); } }
+#screen-title .title { text-shadow: 0 0 34px rgba(150, 190, 255, 0.35); }
+#screen-title .subtitle { color: var(--gold); }
+@media (max-width: 700px) { .b1 { left: -14%; top: 4%; width: 70vw; } .b2 { left: 4%; top: 66%; } }
+
+/* ---------- 단추: 유리 알약 (무지갯빛 테두리 · 아래 푸른 빛) ---------- */
+.btn-primary { position: relative; border: 0; color: #f3f7fc;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 55%), rgba(110, 150, 225, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.32), inset 0 -12px 20px rgba(90, 150, 255, 0.1), 0 14px 34px -14px rgba(60, 120, 255, 0.55);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  transition: box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.32, 0.72, 0, 1), background 0.4s ease; }
+.btn-primary::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: -1px; height: 1px; background: var(--edge-glow); opacity: 0.8; pointer-events: none; }
+.btn-primary:hover { color: #fff; border-color: transparent;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 55%), rgba(120, 160, 235, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), inset 0 -12px 20px rgba(90, 150, 255, 0.16), 0 18px 40px -14px rgba(70, 130, 255, 0.7); }
+.btn-primary:active { transform: scale(0.97); }
+.btn-ghost:hover { border-color: rgba(200, 220, 255, 0.3); background: rgba(255, 255, 255, 0.04); }
+
+/* ---------- 판: 겹친 유리 ---------- */
+body .card { border: 1px solid rgba(200, 220, 255, 0.13); border-radius: 24px;
+  background: var(--edge-glow) bottom center / 62% 1px no-repeat, var(--pane);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 40px 80px -40px rgba(0, 0, 0, 0.85);
+  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); }
+
+/* 주제 고르기: 세로선 → 유리 타일 */
+body .choices { gap: 18px; }
+body .choice { position: relative; border-radius: 24px; border: 1px solid rgba(200, 220, 255, 0.12); background: var(--pane);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1), border-color 0.4s ease, box-shadow 0.4s ease, background 0.4s ease; }
+body .choice + .choice { border-image: none; border-left: 1px solid rgba(200, 220, 255, 0.12); }
+body .choice:hover { transform: translateY(-3px); border-color: rgba(200, 225, 255, 0.3);
+  background: var(--edge-glow) bottom center / 70% 1px no-repeat, var(--pane);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 26px 50px -28px rgba(60, 130, 255, 0.6); }
+body .choice:hover .choice-label { color: #fff; text-shadow: 0 0 22px rgba(150, 195, 255, 0.45); }
+body .choice:active { transform: scale(0.985); }
+body .choice:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
+@media (max-width: 720px) { body .choice + .choice { border-top: 1px solid rgba(200, 220, 255, 0.12); } }
+
+/* ---------- 마이크: 비눗방울 ---------- */
+.mic { border: 0; color: #eef4fb;
+  background:
+    radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0) 58%, rgba(170, 200, 255, 0.08) 76%, rgba(220, 235, 255, 0.18) 99%),
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 22%), rgba(20, 50, 110, 0.16);
+  box-shadow: 0 30px 60px -30px rgba(40, 100, 255, 0.55); }
+@keyframes breathe { 50% { transform: scale(1.04); box-shadow: 0 30px 70px -26px rgba(60, 120, 255, 0.7); } }
+[data-phase="recording"] .mic { color: var(--accent);
+  background: radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0) 58%, rgba(255, 180, 160, 0.1) 78%, rgba(255, 210, 195, 0.2) 99%),
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 22%), rgba(110, 50, 40, 0.14);
+  box-shadow: 0 30px 70px -26px rgba(227, 149, 122, 0.6); }
+[data-phase="recording"] .mic::before { background: conic-gradient(from 210deg, rgba(255, 190, 160, 0.75), rgba(255, 140, 120, 0.2) 30%, rgba(255, 220, 180, 0.6) 55%, rgba(255, 255, 255, 0.08) 75%, rgba(255, 190, 160, 0.75)); }
+
+/* ---------- 재생 단추 · 진행 막대 · QR ---------- */
+.song-play { border: 1px solid rgba(210, 228, 255, 0.35); color: #f3f7fc;
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 30%), rgba(110, 150, 225, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 16px 34px -14px rgba(60, 120, 255, 0.6); }
+.progress { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
+.progress-fill { border-radius: 3px; background: linear-gradient(90deg, rgba(169, 200, 240, 0.35), #d6e6ff); box-shadow: 0 0 12px rgba(140, 190, 255, 0.6); }
+.qr-box { box-shadow: 0 0 0 1px rgba(210, 228, 255, 0.35), 0 0 0 9px rgba(255, 255, 255, 0.04), 0 24px 50px -22px rgba(40, 100, 255, 0.5); }
+
+/* ---------- 진행 순서 구슬 · 언어 목록: 진주빛으로 ---------- */
+.stepper { background: rgba(255, 255, 255, 0.04); border-color: rgba(200, 220, 255, 0.18); }
+.stepper::before { background: rgba(190, 210, 245, 0.26); }
+.stepper li.done i { background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 14%, rgba(255, 255, 255, 0) 32%), radial-gradient(circle at 50% 60%, #d3e4fb 0%, #8fb4e8 80%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.4), 0 2px 6px -1px rgba(120, 170, 255, 0.55); }
+.stepper li.now i { background: radial-gradient(circle at 32% 28%, #fff 0 14%, rgba(255, 255, 255, 0) 32%), radial-gradient(circle at 50% 62%, rgba(255, 255, 255, 0.1) 30%, rgba(200, 225, 255, 0.45) 100%);
+  box-shadow: inset 0 0 0 0.75px rgba(220, 240, 255, 0.85), 0 0 0 3px rgba(160, 200, 255, 0.18), 0 0 10px rgba(170, 230, 255, 0.5); animation: none; }
+.lang-toggle { border-color: rgba(200, 220, 255, 0.26); background: rgba(255, 255, 255, 0.05); }
+.lang-menu .lang-pick { border-color: rgba(200, 220, 255, 0.2); background: rgba(8, 22, 52, 0.95); }
+@media (prefers-reduced-motion: reduce) { #silk g, .bubble, .drop { animation: none; } }

@@ -1564,3 +1564,28 @@ init();
   new MutationObserver(update).observe(rec, { attributes: true, attributeFilter: ["class"] });
   update();
 })();
+
+
+// ---------- 배경의 비단 물결: 아주 가는 선 수십 가닥이 리본처럼 겹쳐 흐른다 (2026-12-10 유리·비눗방울 디자인)
+(function buildSilk() {
+  const svg = document.getElementById("silk");
+  if (!svg) return;
+  const NS = "http://www.w3.org/2000/svg";
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ribbon = (cls, n, f) => {
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", cls);
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, p = f(t);
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("d", `M${p[0]} ${p[1]} C${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}`);
+      path.setAttribute("stroke-opacity", (0.25 + 0.75 * Math.sin(Math.PI * t)).toFixed(2));   // 가운데 가닥이 가장 밝게
+      g.appendChild(path);
+    }
+    svg.appendChild(g);
+  };
+  // 왼쪽 아래에서 솟아 오른쪽으로 비틀려 흐르는 큰 리본
+  ribbon("silk-a", 46, (t) => [-120, lerp(820, 900, t), 380, lerp(560, 980, t), lerp(980, 760, t), lerp(820, 300, t), 1560, lerp(330, 560, t)]);
+  // 오른쪽 위에서 내려오는 작은 리본
+  ribbon("silk-b", 34, (t) => [lerp(640, 760, t), -80, 980, lerp(140, 330, t), 1180, lerp(-20, 260, t), 1560, lerp(280, 470, t)]);
+})();
