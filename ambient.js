@@ -41,8 +41,8 @@
   // 음표는 낱말과 따로, 더 많이 그러나 희미하게 (낱말이 먼저 읽히도록 빛 번짐 없이)
   const GLYPHS = ["♪", "♩", "♫", "♬", "♪", "♩", "𝄞", "♭", "♯", "♮"];   // 맥 기본 글꼴로 그려지는 것만 (□ 로 깨지지 않게)
   const NOTE_ALPHA = [0.05, 0.13];
-  const IVORY = [232, 238, 246];   // 진주빛 (2026-12-10 유리·비눗방울 디자인: 금빛 → 달빛 파랑)
-  const GOLD = [150, 190, 240];
+  const IVORY = [242, 236, 226];   // 따뜻한 진주빛 (2026-12-10 햇빛·힐링)   // 진주빛 (2026-12-10 유리·비눗방울 디자인: 금빛 → 달빛 파랑)
+  const GOLD = [232, 208, 172];    // 햇빛 받은 모래빛
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canvas = document.createElement("canvas");

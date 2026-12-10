@@ -1293,3 +1293,60 @@ body .choice:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px
 .lang-toggle { border-color: rgba(200, 220, 255, 0.26); background: rgba(255, 255, 255, 0.05); }
 .lang-menu .lang-pick { border-color: rgba(200, 220, 255, 0.2); background: rgba(8, 22, 52, 0.95); }
 @media (prefers-reduced-motion: reduce) { #silk g, .bubble, .drop { animation: none; } }
+
+/* =====================================================================================================
+   2026-12-10 햇빛·힐링: 수면 위에서 햇살이 은은하게 스며들었다 사라지고, 작아진 비눗방울이 둥둥 떠다닌다.
+   네이비는 그대로 두고, 글자·빛에 따뜻한 기운을 조금 더한다.
+   ===================================================================================================== */
+:root { --ink: #f3eee5; --ink-soft: rgba(242, 234, 222, 0.62); --sun: 255, 222, 176; }
+
+/* 햇빛: 위쪽의 따뜻한 번짐 + 비스듬한 빛줄기 다섯 가닥이 서로 다른 박자로 천천히 밝아졌다 흐려진다 */
+#sun { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; mix-blend-mode: screen; transition: opacity 1.4s ease; }
+#sun::before { content: ""; position: absolute; left: -10%; right: -10%; top: -30%; height: 75%;
+  background: radial-gradient(ellipse 55% 60% at 50% 30%, rgba(var(--sun), 0.24), rgba(var(--sun), 0.08) 45%, rgba(var(--sun), 0) 75%);
+  animation: sun-breathe 14s ease-in-out infinite; }
+#sun i { position: absolute; top: -12%; height: 105%; transform-origin: 50% 0; border-radius: 50%;
+  background: linear-gradient(180deg, rgba(var(--sun), 0.2) 0%, rgba(var(--sun), 0.07) 38%, rgba(var(--sun), 0) 78%);
+  filter: blur(22px); opacity: 0; animation: sun-ray 12s ease-in-out infinite; }
+#sun .r1 { left: 30%; width: 9vw;  transform: rotate(16deg);  animation-delay: 0s; }
+#sun .r2 { left: 43%; width: 14vw; transform: rotate(9deg);   animation-delay: -3s; animation-duration: 15s; }
+#sun .r3 { left: 55%; width: 7vw;  transform: rotate(2deg);   animation-delay: -7s; animation-duration: 11s; }
+#sun .r4 { left: 63%; width: 12vw; transform: rotate(-6deg);  animation-delay: -5s; animation-duration: 17s; }
+#sun .r5 { left: 20%; width: 6vw;  transform: rotate(22deg);  animation-delay: -9s; animation-duration: 13s; }
+@keyframes sun-ray { 0%, 100% { opacity: 0.15; } 45% { opacity: 1; } 70% { opacity: 0.55; } }
+@keyframes sun-breathe { 0%, 100% { opacity: 0.75; } 50% { opacity: 1; } }
+body:not([data-screen="title"]) #sun { opacity: 0.55; }
+
+/* 바닥 쪽에도 아주 옅은 온기 (차가운 심해만 남지 않게) */
+body { background:
+    radial-gradient(ellipse 60% 30% at 50% -6%, rgba(255, 220, 175, 0.16) 0%, rgba(255, 220, 175, 0) 70%),
+    radial-gradient(ellipse 65% 36% at 50% -8%, rgba(130, 170, 235, 0.24) 0%, rgba(60, 100, 190, 0.08) 45%, rgba(20, 40, 90, 0) 75%),
+    radial-gradient(ellipse 90% 40% at 50% 112%, rgba(120, 80, 70, 0.14) 0%, rgba(0, 0, 0, 0) 70%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, #0d2650 0%, #0a1d42 30%, #06122c 62%, #040a18 100%);
+  background-attachment: fixed; }
+
+/* 비눗방울: 더 작게, 둥둥 (위아래로 흔들리며 살짝 기울고 숨 쉬듯 커졌다 작아짐) */
+.b1 { width: min(21vmin, 220px); left: 15%; top: 18%; animation: bob-a 13s ease-in-out infinite; }
+.b2 { width: min(10vmin, 104px); left: 25%; top: 64%; animation: bob-b 10s ease-in-out infinite; animation-delay: -4s; }
+.b3 { width: min(7vmin, 72px); right: 16%; top: 22%; animation: bob-a 11s ease-in-out infinite; animation-delay: -2s; }
+.d1 { width: 40px; animation: bob-b 9s ease-in-out infinite; }
+.d2, .d3, .d4 { animation: bob-a 8s ease-in-out infinite; }
+@keyframes bob-a {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  25% { transform: translate(0.6vw, -1.8vh) rotate(3deg) scale(1.02); }
+  50% { transform: translate(-0.3vw, -3vh) rotate(-1deg) scale(0.99); }
+  75% { transform: translate(-0.8vw, -1.2vh) rotate(-3deg) scale(1.01); }
+}
+@keyframes bob-b {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  33% { transform: translate(-0.7vw, -2.2vh) rotate(-3deg); }
+  66% { transform: translate(0.5vw, -1vh) rotate(2deg); }
+}
+.bubble::after { border-top-color: rgba(255, 236, 200, 0.45); }   /* 방울 속 빛줄기를 햇빛색으로 */
+@media (max-width: 700px) { .b1 { left: 6%; top: 10%; width: 34vw; } .b2 { left: 8%; top: 68%; } }
+
+#screen-title .title { text-shadow: 0 0 36px rgba(255, 220, 170, 0.3), 0 0 2px rgba(255, 240, 215, 0.4); }
+#screen-title .subtitle { color: rgba(238, 214, 176, 0.9); }
+.btn-primary { box-shadow: inset 0 1px 0 rgba(255, 244, 225, 0.35), inset 0 -12px 20px rgba(90, 150, 255, 0.1), 0 14px 34px -14px rgba(60, 120, 255, 0.5); }
+@media (prefers-reduced-motion: reduce) { #sun i, #sun::before { animation: none; opacity: 0.6; } }
