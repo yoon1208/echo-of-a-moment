@@ -86,7 +86,7 @@ sample_rate = 44100
 # 곡 분위기: "ballad" (유재하 '사랑하기 때문에' 같은 몽글몽글한 발라드) / "citypop" (우타다 히카루 'Automatic' 같은 시티팝·R&B)
 #            / "basic" (아래 값 그대로: C장조 C–Am–F–G). 고른 분위기의 [styles.<이름>] 값이 아래 값을 덮어쓴다.
 # 바꾼 뒤 다시 켜면 판 위의 노래도 새 분위기의 코드에 다시 맞춘다. 한 악보(한 판)에는 한 분위기만 쓴다.
-style = "seasons"              # 2026-12-10: 멀리서 들려오는 풍경 같은 펠트 피아노 로파이 (ballad·citypop 도 그대로 쓸 수 있음)
+style = "memory"               # 2026-12-10: 참고곡(카톡 영상) 결 — D장조 Dmaj7–D7–Gmaj7–Gm6 (seasons·ballad·citypop 도 그대로 쓸 수 있음)
 bpm = 72                       # 루프 길이에 마디가 딱 떨어지게 살짝 고쳐 씀 (25초 → 8마디 32박 = 76.8 BPM)
 beats_per_bar = 4
 progression = ["I", "vi", "IV", "V"]   # 마디마다 바뀌는 코드, 루프 동안 반복 ([scale] key = C 이면 C–Am–F–G)
@@ -244,6 +244,20 @@ density = 1.0                  # 음이 적고 길게
 syncopation = 0.0              # 정박 위주
 legato = 1.0                   # 음과 음을 이어서
 legato_arousal = 0.15
+
+[styles.memory]                # 2026-12-10 참고곡 분석: D장조, 약 64 BPM, 한 마디에 코드 하나, 어둡고 둥근 피아노 결
+key = "D"                      # 참고곡의 조성
+bpm = 64
+progression = ["Imaj7", "I7", "IVmaj7", "iv6", "iii7", "I7", "IVmaj7", "iv6"]   # Dmaj7–D7–Gmaj7–Gm6 / F#m7–D7–Gmaj7–Gm6 (빌려 온 단조 iv6 의 아련함)
+melody_scale = "major"         # 코드가 바뀌면 그 자리 음계도 바뀐다 (D7 에선 C, Gm6 에선 B♭)
+instruments = ["piano", "cello", "violin", "harp", "epiano", "guitar", "flute", "bass"]
+density = 0.8                  # 음 사이에 숨을
+syncopation = 0.15
+legato = 1.0
+legato_arousal = 0.15
+# 개인 노래는 아름답게(코드에 맞춰 짓는다), 모두가 겹치는 루프는 거친 부딪힘을 일부러 일부 남긴다 —
+# 참고곡의 위에 계속 남는 F# 이 Gm6 위에서 G 와 반음으로 부딪히듯, 겹쳐서 생기는 긴장도 이 작품의 소리
+loop_scale = { adjust_ratio = 0.55, fallback_semitones = 0 }
 
 [styles.seasons]               # 2026-12-10: 계절이 지나가는 창밖 풍경, 멀리서 들려오는 기억 — 펠트 피아노·로파이·앰비언트 결
 key = "Db"                     # 따뜻하고 흐릿한 조성
