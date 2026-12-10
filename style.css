@@ -1483,3 +1483,7 @@ body:not([data-screen="title"]) #sun { opacity: 0.5; }
 #silk .silk-a, #silk .silk-b { animation: none; transform: none; }
 #silk .silk-a { opacity: 0.2; }
 #silk .silk-b { opacity: 0.14; }
+/* 2026-12-10 결과 화면: '당신의 목소리는 바다로 돌아갔어요'를 제목(당신의 바다유리 구슬) 바로 아래로 */
+.has-result .status { margin-bottom: 6px; }
+.result > .card.result-main { padding-top: 0; }
+.result > .card.result-main .bead-return { margin-top: 0; }
