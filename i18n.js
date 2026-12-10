@@ -4,8 +4,10 @@
 "use strict";
 
 (() => {
-  const LANGS = ["ko", "en", "ja", "zh"];
+  const MORE = window.SOM_I18N_MORE || {};   // i18n-more.js: 스페인어·프랑스어·독일어·러시아어·베트남어·태국어·인도네시아어 (2026-12-10)
+  const LANGS = ["ko", "en", "ja", "zh", ...Object.keys(MORE)];
   const LANG_NAMES = { ko: "한국어", en: "English", ja: "日本語", zh: "中文" };
+  for (const [l, m] of Object.entries(MORE)) LANG_NAMES[l] = m.label;
 
   // ---------------------------------------------------------------- 화면 문구 (ko 는 index.html 원문 + 아래 코드용 문구)
   const UI = {
@@ -299,6 +301,18 @@
     },
   };
 
+  // 더한 언어: 화면 문구 · 이름표 (배열은 NAMES[종류] 의 한국어 키 순서 그대로 짝짓는다)
+  const MORE_NAMES = {};
+  for (const [l, m] of Object.entries(MORE)) {
+    UI[l] = m.ui;
+    MORE_NAMES[l] = {};
+    for (const [kind, arr] of Object.entries(m.names || {})) {
+      const keys = Object.keys(NAMES[kind] || {});
+      if (keys.length !== arr.length) console.warn(`[i18n] ${l}.${kind}: ${arr.length}개 (한국어 ${keys.length}개)`);
+      MORE_NAMES[l][kind] = Object.fromEntries(keys.map((k, i) => [k, arr[i] ?? k]));
+    }
+  }
+
   // 응원 한 마디 (설정의 [reply]·[cheer] 문장이 한국어로 왔을 때는 그대로 — 다른 언어를 고르면 서버가 그 언어로 보낸다)
 
   let lang = "ko";
@@ -314,6 +328,7 @@
 
   function name(kind, ko) {
     if (lang === "ko" || ko == null) return ko;
+    if (MORE_NAMES[lang]) return (MORE_NAMES[lang][kind] && MORE_NAMES[lang][kind][ko]) || ko;
     const row = NAMES[kind] && NAMES[kind][ko];
     return row ? row[idx(lang)] : ko;
   }
@@ -323,6 +338,14 @@
     if (lang === "ko") return i.motifKind === "abstract"   // 부가 설명은 한 줄만 (목소리 결은 '파도가 새긴 결'에 따로 있음, 2026-12-10)
       ? `목소리의 높낮이와 빠르기로 그린 무늬${i.auraWhy ? ` · '${i.auraWhy}'의 ${i.aura}` : ""}.`
       : `${i.why} 그린 ${i.motif}${i.auraWhy ? ` · '${i.auraWhy}'의 ${i.aura}` : ""}.`;
+    if (MORE[lang]) {
+      const mn = MORE_NAMES[lang];
+      return MORE[lang].motif({
+        abstract: i.motifKind === "abstract", whyKind: i.whyKind, whyWord: i.whyWord,
+        m: (mn.motif && mn.motif[i.motifKind]) || i.motif, a: (mn.aura && mn.aura[i.auraKind]) || i.aura,
+        mood: i.auraWhy ? name("mood", i.auraWhy) : "", th: i.whyTheme ? name("theme", i.whyTheme).replace(/ · /g, MORE[lang].and || " & ") : "",
+      });
+    }
     const k = idx(lang), m = (NAMES.motif[i.motifKind] || [i.motif, i.motif, i.motif])[k];
     const a = (NAMES.aura[i.auraKind] || [i.aura, i.aura, i.aura])[k];
     const mood = i.auraWhy ? name("mood", i.auraWhy) : "";
@@ -352,6 +375,7 @@
     const v = Object.keys(NAMES.valence).find((w) => ko.startsWith(w));
     const a = Object.keys(NAMES.arousal).find((w) => ko.endsWith(w));
     if (!v || !a) return "";
+    if (MORE[lang]) return MORE[lang].feel(MORE_NAMES[lang].valence[v], MORE_NAMES[lang].arousal[a]);
     const k = idx(lang);
     if (lang === "en") return `${NAMES.valence[v][k]}, ${NAMES.arousal[a][k]}`;
     return `${NAMES.valence[v][k]}${NAMES.arousal[a][k]}`;

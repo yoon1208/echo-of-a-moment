@@ -15,7 +15,8 @@ import zlib
 from collections import deque
 from typing import Callable, Optional
 
-LANG_NAMES = {"en": "영어", "ja": "일본어", "zh": "중국어(간체)"}
+LANG_NAMES = {"en": "영어", "ja": "일본어", "zh": "중국어(간체)", "es": "스페인어", "fr": "프랑스어", "de": "독일어",
+              "ru": "러시아어", "vi": "베트남어", "th": "태국어", "id": "인도네시아어"}
 
 SYSTEM_PROMPT = """당신은 전시 작품 '찰나의 울림'의 목소리입니다. 참여자는 질문 하나를 고르고 10초 안에 기억을 말했습니다.
 그 말은 음성 인식으로 받아 적은 것이라 글자가 조금 틀렸을 수 있습니다. 참여자는 곧 그 말로 만든 가사 없는 노래를 듣습니다.
@@ -64,7 +65,7 @@ THING_LINES = [
     "{w}{eul} 말하는 목소리가 따뜻했어요.\n오래 간직하세요.",
 ]
 # 참여 화면에서 다른 언어를 골랐을 때 건네는 한 마디 (질문별). 한국어 문장 모음을 옮긴 것
-LANGS = ("ko", "en", "ja", "zh")
+LANGS = ("ko", "en", "ja", "zh", "es", "fr", "de", "ru", "vi", "th", "id")   # 2026-12-10: 7개 언어 더함
 TRANSLATED_LINES = {
     "en": {
         "내가 들은 가장 인상 깊은 말": ["Those words stayed with you\nbecause you truly listened.",
@@ -106,6 +107,59 @@ TRANSLATED_LINES = {
         "risk": "谢谢你说出这份心情。\n依靠身边的人也没关系。",
     },
 }
+
+# 2026-12-10: 더한 7개 언어 (영어 문장 모음을 각 언어로 옮김)
+TRANSLATED_LINES.update({
+    'es': {
+        '내가 들은 가장 인상 깊은 말': ['Esas palabras se quedaron contigo\nporque supiste escuchar de verdad.', 'Las palabras de una persona\nayudaron a formar quien eres hoy.', 'Algún día tú también dirás palabras así\na alguien que las necesite.'],
+        '가장 기억하고 싶은 순간': ['Porque guardaste ese momento,\nese día permanecerá para siempre.', 'Tener un momento que quieres recordar\nsignifica que has vivido con el corazón.', 'Guardaremos hasta el aire de aquel día\nen esta canción.'],
+        '미래의 나에게 하고 싶은 말': ['Tu yo del futuro\nrecordará estas palabras.', 'Llevaremos el ánimo de hoy\nsano y salvo a tu yo del futuro.', 'Seas quien seas entonces,\nserás más que suficiente.'],
+        "기본": ['Tu historia\nse ha convertido en melodía.', 'Gracias por compartirlo.\nEse recuerdo ahora vive como canción.'],
+        "risk": 'Gracias por compartir ese sentimiento.\nEstá bien apoyarte en las personas que te rodean.',
+    },
+    'fr': {
+        '내가 들은 가장 인상 깊은 말': ['Ces mots sont restés en vous\nparce que vous avez vraiment écouté.', "Les mots d'une seule personne\nont aidé à faire de vous ce que vous êtes.", "Un jour, vous aussi direz de tels mots\nà quelqu'un qui en a besoin."],
+        '가장 기억하고 싶은 순간': ['Parce que vous avez retenu ce moment,\nce jour restera pour toujours.', "Avoir un moment dont on veut se souvenir,\nc'est la preuve d'avoir bien vécu.", "Nous garderons jusqu'à l'air de ce jour-là\ndans cette chanson."],
+        '미래의 나에게 하고 싶은 말': ['Votre moi du futur\nse souviendra de ces mots.', "Nous porterons les encouragements d'aujourd'hui\njusqu'à votre moi du futur.", 'Qui que vous deveniez,\nvous serez largement assez.'],
+        "기본": ['Votre histoire\nest devenue une mélodie.', "Merci de l'avoir partagée.\nCe souvenir vit désormais en chanson."],
+        "risk": "Merci d'avoir partagé ce que vous ressentez.\nVous pouvez vous appuyer sur ceux qui vous entourent.",
+    },
+    'de': {
+        '내가 들은 가장 인상 깊은 말': ['Diese Worte sind dir geblieben,\nweil du wirklich zugehört hast.', 'Die Worte eines Menschen\nhaben geprägt, wer du heute bist.', 'Eines Tages wirst auch du solche Worte\njemandem sagen, der sie braucht.'],
+        '가장 기억하고 싶은 순간': ['Weil du diesen Moment festgehalten hast,\nbleibt dieser Tag für immer.', 'Einen Moment zu haben, an den man sich erinnern will,\nheißt, gut gelebt zu haben.', 'Sogar die Luft jenes Tages\nbewahren wir in diesem Lied.'],
+        '미래의 나에게 하고 싶은 말': ['Dein zukünftiges Ich\nwird sich an diese Worte erinnern.', 'Die Ermutigung von heute\nbringen wir sicher zu deinem zukünftigen Ich.', 'Wer auch immer du dann bist,\ndu wirst mehr als genug sein.'],
+        "기본": ['Deine Geschichte\nist zur Melodie geworden.', 'Danke, dass du sie geteilt hast.\nDiese Erinnerung lebt nun als Lied weiter.'],
+        "risk": 'Danke, dass du dieses Gefühl geteilt hast.\nEs ist in Ordnung, dich auf die Menschen um dich herum zu stützen.',
+    },
+    'ru': {
+        '내가 들은 가장 인상 깊은 말': ['Эти слова остались с вами,\nпотому что вы по-настоящему слушали.', 'Слова одного человека\nпомогли вам стать тем, кто вы есть сегодня.', 'Однажды и вы скажете такие слова\nтому, кому они нужны.'],
+        '가장 기억하고 싶은 순간': ['Вы удержали этот миг —\nи тот день останется навсегда.', 'Если есть миг, который хочется запомнить,\nзначит, вы жили по-настоящему.', 'Даже воздух того дня\nмы сохраним в этой песне.'],
+        '미래의 나에게 하고 싶은 말': ['Вы в будущем\nвспомните эти слова.', 'Сегодняшнюю поддержку\nмы бережно передадим вам в будущее.', 'Кем бы вы ни стали,\nвас будет более чем достаточно.'],
+        "기본": ['Ваша история\nстала мелодией.', 'Спасибо, что поделились.\nЭто воспоминание теперь живёт в песне.'],
+        "risk": 'Спасибо, что поделились этим чувством.\nОпереться на близких — это нормально.',
+    },
+    'vi': {
+        '내가 들은 가장 인상 깊은 말': ['Câu nói ấy ở lại trong bạn\nvì bạn đã thật lòng lắng nghe.', 'Lời của một người\nđã góp phần làm nên con người bạn hôm nay.', 'Một ngày nào đó, bạn cũng sẽ nói những lời như thế\nvới người cần đến chúng.'],
+        '가장 기억하고 싶은 순간': ['Vì bạn đã giữ lại khoảnh khắc ấy,\nngày hôm đó sẽ còn mãi.', 'Có một khoảnh khắc muốn nhớ\nnghĩa là bạn đã sống thật trọn vẹn.', 'Chúng tôi sẽ cất cả bầu không khí ngày hôm ấy\nvào bài hát này.'],
+        '미래의 나에게 하고 싶은 말': ['Bạn của tương lai\nsẽ nhớ những lời này.', 'Lời động viên hôm nay\nsẽ được gửi trọn vẹn đến bạn của tương lai.', 'Dù khi ấy bạn trở thành ai,\nbạn vẫn sẽ thật tuyệt vời.'],
+        "기본": ['Câu chuyện của bạn\nđã trở thành giai điệu.', 'Cảm ơn bạn đã chia sẻ.\nKý ức ấy giờ sống tiếp trong bài hát.'],
+        "risk": 'Cảm ơn bạn đã chia sẻ cảm xúc ấy.\nDựa vào những người bên cạnh cũng không sao đâu.',
+    },
+    'th': {
+        '내가 들은 가장 인상 깊은 말': ['คำพูดนั้นยังอยู่ในใจคุณ\nเพราะคุณตั้งใจฟังอย่างแท้จริง', 'คำพูดของใครคนหนึ่ง\nได้หล่อหลอมให้คุณเป็นคุณในวันนี้', 'สักวันหนึ่ง คุณเองก็จะได้มอบคำพูดแบบนั้น\nให้ใครสักคนที่ต้องการมัน'],
+        '가장 기억하고 싶은 순간': ['เพราะคุณเก็บช่วงเวลานั้นไว้\nวันนั้นจึงจะอยู่ตลอดไป', 'การมีช่วงเวลาที่อยากจดจำ\nแปลว่าคุณได้ใช้ชีวิตอย่างดีแล้ว', 'เราจะเก็บแม้แต่บรรยากาศของวันนั้น\nไว้ในเพลงนี้'],
+        '미래의 나에게 하고 싶은 말': ['ตัวคุณในอนาคต\nจะจดจำคำพูดเหล่านี้ได้', 'กำลังใจของวันนี้\nเราจะส่งต่อถึงตัวคุณในอนาคตอย่างปลอดภัย', 'ไม่ว่าวันนั้นคุณจะเป็นใคร\nคุณก็ดีพอเสมอ'],
+        "기본": ['เรื่องราวของคุณ\nได้กลายเป็นทำนองแล้ว', 'ขอบคุณที่เล่าให้ฟัง\nความทรงจำนั้นจะคงอยู่ในเพลงนี้'],
+        "risk": 'ขอบคุณที่บอกความรู้สึกนั้น\nการพึ่งพาคนรอบข้างไม่ใช่เรื่องผิดเลย',
+    },
+    'id': {
+        '내가 들은 가장 인상 깊은 말': ['Kata-kata itu tinggal di hatimu\nkarena kamu sungguh mendengarkan.', 'Kata-kata seseorang\nikut membentuk dirimu hari ini.', 'Suatu hari, kamu juga akan mengucapkan kata-kata seperti itu\nkepada seseorang yang membutuhkannya.'],
+        '가장 기억하고 싶은 순간': ['Karena kamu menggenggam momen itu,\nhari itu akan abadi.', 'Memiliki momen yang ingin diingat\nberarti kamu telah hidup dengan baik.', 'Bahkan udara hari itu\nakan kami simpan dalam lagu ini.'],
+        '미래의 나에게 하고 싶은 말': ['Dirimu di masa depan\nakan mengingat kata-kata ini.', 'Semangat hari ini\nakan kami antarkan dengan selamat kepada dirimu di masa depan.', 'Menjadi siapa pun kamu nanti,\nkamu akan selalu lebih dari cukup.'],
+        "기본": ['Ceritamu\ntelah menjadi melodi.', 'Terima kasih sudah berbagi.\nKenangan itu kini hidup sebagai lagu.'],
+        "risk": 'Terima kasih sudah berbagi perasaan itu.\nTidak apa-apa bersandar pada orang-orang di sekitarmu.',
+    },
+})
 
 GENERIC_LINES = {
     "내가 들은 가장 인상 깊은 말": ["그 말이 당신에게 머문 데에는\n분명 이유가 있을 거예요.", "누군가의 그 한마디가\n오늘은 당신의 노래가 되었어요."],
