@@ -10,6 +10,7 @@
 <body data-screen="title">
   <!-- 맨 위 막대 (2026-12-10 리디자인): 작품 이름 + 지금 몇 번째 단계인지. 첫 화면·감정 건지기 화면에서는 숨김 -->
   <header class="topbar" aria-label="진행 단계">
+    <button type="button" class="btn-home" id="btn-home" data-i18n="back.home">처음으로</button>
     <ol class="stepper" id="stepper">
       <li data-step="choose"><i>1</i><span data-i18n="step.choose">주제</span></li>
       <li data-step="record"><i>2</i><span data-i18n="step.record">녹음</span></li>
@@ -28,7 +29,7 @@
     <h1 id="title-heading" class="title">찰나의 울림</h1>
     <p class="subtitle" data-i18n="title.sub">Echo of a Moment</p>
     <button id="btn-start" class="btn-primary" data-i18n="title.start">시작하기</button>
-    <div class="sea-surface" aria-hidden="true"></div>
+    <div class="sea-surface" aria-hidden="true"><i></i><i></i><i></i></div>
     <div class="sea-waves" aria-hidden="true">
       <svg class="w1" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 60 Q 90 30 180 60 T 360 60 T 540 60 T 720 60 T 900 60 T 1080 60 T 1260 60 T 1440 60 V160 H0 Z"/></svg>
       <svg class="w2" viewBox="0 0 1440 160" preserveAspectRatio="none"><path d="M0 60 Q 90 30 180 60 T 360 60 T 540 60 T 720 60 T 900 60 T 1080 60 T 1260 60 T 1440 60 V160 H0 Z"/></svg>

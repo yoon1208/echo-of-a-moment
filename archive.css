@@ -1,6 +1,7 @@
 /* 노래 보관함 — 전시 화면(style.css)과 같은 밤하늘·아이보리·골드 분위기. 외부 글꼴 없음. */
 /* 글꼴은 web/fonts 에 들어 있다 (인터넷 없이도 같은 모양) */
-@font-face { font-family: "Gowun Dodum"; src: url("fonts/GowunDodum-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }   /* 고운돋움: 둥근 글씨 (2026-12-10, OFL) */
+@font-face { font-family: "Gowun Dodum"; src: url("fonts/GowunDodum-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Light.subset.woff2") format("woff2"); font-weight: 300; font-display: swap; } @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.subset.woff2") format("woff2"); font-weight: 400; font-display: swap; } @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Medium.subset.woff2") format("woff2"); font-weight: 500; font-display: swap; } @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.subset.woff2") format("woff2"); font-weight: 600; font-display: swap; }   /* 프리텐다드: 애플 시스템 글꼴에 가까운 부드러운 글씨 (2026-12-10, OFL, web/fonts/OFL-Pretendard.txt) */   /* 고운돋움: 둥근 글씨 (2026-12-10, OFL) */
 @font-face { font-family: "Gowun Batang"; src: url("fonts/GowunBatang-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Gowun Batang"; src: url("fonts/GowunBatang-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
 :root {
@@ -12,8 +13,8 @@
   --gold-soft: rgba(201, 169, 107, 0.16);
   --line: rgba(201, 169, 107, 0.26);
   --glass: rgba(12, 21, 48, 0.62);
-  --serif: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;   /* 고운바탕 (web/fonts, OFL) */
-  --sans: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --serif: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;   /* 고운바탕 (web/fonts, OFL) */
+  --sans: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   color-scheme: dark;
 }
 

@@ -1,7 +1,8 @@
 /* 찰나의 울림 — 전시용 화면. 인터넷 없이도 보이도록 외부 글꼴을 쓰지 않는다.
    분위기: 어두운 공간에 오선이 흐르고 기억의 낱말이 빛나며 떠다닌다 (배경은 ambient.js 가 그림). */
 /* 글꼴은 web/fonts 에 들어 있다 (인터넷 없이도 같은 모양) */
-@font-face { font-family: "Gowun Dodum"; src: url("fonts/GowunDodum-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }   /* 고운돋움: 둥근 글씨 (2026-12-10, OFL) */
+@font-face { font-family: "Gowun Dodum"; src: url("fonts/GowunDodum-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Light.subset.woff2") format("woff2"); font-weight: 300; font-display: swap; } @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Regular.subset.woff2") format("woff2"); font-weight: 400; font-display: swap; } @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-Medium.subset.woff2") format("woff2"); font-weight: 500; font-display: swap; } @font-face { font-family: "Pretendard"; src: url("fonts/Pretendard-SemiBold.subset.woff2") format("woff2"); font-weight: 600; font-display: swap; }   /* 프리텐다드: 애플 시스템 글꼴에 가까운 부드러운 글씨 (2026-12-10, OFL, web/fonts/OFL-Pretendard.txt) */   /* 고운돋움: 둥근 글씨 (2026-12-10, OFL) */
 @font-face { font-family: "Gowun Batang"; src: url("fonts/GowunBatang-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Gowun Batang"; src: url("fonts/GowunBatang-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
 :root {
@@ -18,8 +19,8 @@
   --accent: #e3957a;        /* 녹음 중 — 어둠 속 따뜻한 불빛 */
   --accent-soft: rgba(227, 149, 122, 0.14);
   --glass: rgba(6, 34, 54, 0.55);
-  --serif: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;   /* 고운바탕 (web/fonts, OFL) */
-  --sans: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --serif: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;   /* 고운바탕 (web/fonts, OFL) */
+  --sans: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
   color-scheme: dark;
 }
 
@@ -188,8 +189,8 @@ button:focus-visible { outline: 1px solid var(--gold); outline-offset: 4px; }
 .lang-pick button[aria-checked="true"] { background: rgba(201, 169, 107, 0.22); color: var(--ink); }
 
 /* 일본어·중국어: 고운바탕에 없는 글자는 그 언어의 명조·고딕으로 */
-html[lang="ja"] { --serif: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, sans-serif; }
-html[lang="zh"] { --serif: "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; --sans: "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif; }
+html[lang="ja"] { --serif: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; --sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", system-ui, sans-serif; }
+html[lang="zh"] { --serif: "Pretendard", "Gowun Dodum", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; --sans: "PingFang SC", "Hiragino Sans GB", system-ui, sans-serif; }
 html[lang="en"] .intro-q, html[lang="en"] .intro-line, html[lang="en"] .intro-ask { letter-spacing: 0; }
 
 /* ---------- 2. 주제 선택 ---------- */
@@ -1495,3 +1496,87 @@ body[data-screen="title"] {
 /* 아래 양쪽 개발 표시(아두이노 연결 상태·개발용 안내)는 화면에서 숨김 — 요소는 남겨 스크립트는 그대로 */
 .footer { display: none; }
 @media (max-width: 900px) { .result-main > .bead-stage { width: 100%; align-self: stretch; } }
+
+/* =====================================================================================================
+   2026-12-10 수정 3: 글꼴 프리텐다드 · 날카로운 곳 없이 부드럽게 · 첫 화면 다시
+   ===================================================================================================== */
+body { font-weight: 400; letter-spacing: -0.01em; }
+.heading, .status, .bead-name, .mail-title, .place-heading, .record-prompt, .prompt-sentence { font-weight: 600; letter-spacing: -0.025em; }
+.choice-label, .reply-text, .listen-word { font-weight: 500; letter-spacing: -0.02em; }
+.hint, .note, .listen-lead, .mail-sub, .bead-return, .bead-shard, .pick-sub, .place-sub { font-weight: 400; letter-spacing: -0.01em; }
+.btn-primary, .btn-ghost, .btn-back, .tag, .lang-toggle { font-weight: 500; letter-spacing: -0.01em; }
+.stepper li span { font-weight: 500; }
+
+/* ---------- 첫 화면: 흐릿하게 퍼지는 바다 · 굵고 부드러운 이름 ---------- */
+body[data-screen="title"] {
+  background:
+    radial-gradient(ellipse 70% 38% at 50% -6%, rgba(175, 225, 255, 0.55) 0%, rgba(175, 225, 255, 0) 72%),
+    radial-gradient(ellipse 80% 60% at 50% 60%, rgba(46, 120, 200, 0.32) 0%, rgba(20, 80, 160, 0) 70%),
+    linear-gradient(180deg, #1a66a8 0%, #12559a 20%, #0c4282 45%, #08306a 70%, #051f48 100%);
+}
+#screen-title .staff, #screen-title .ripples { display: none; }
+/* 수면 빛: 선이 아닌, 흐릿한 빛 덩어리가 천천히 흐른다 */
+.sea-surface { position: absolute; inset: 0 0 auto 0; height: 60vh; opacity: 1; mix-blend-mode: screen; background: none; animation: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.6) 40%, transparent 100%); overflow: hidden; }
+.sea-surface i { position: absolute; border-radius: 50%; filter: blur(48px); background: rgba(170, 225, 255, 0.28); animation: light-drift 18s ease-in-out infinite alternate; }
+.sea-surface i:nth-child(1) { width: 46vw; height: 22vh; left: 6%; top: -6vh; }
+.sea-surface i:nth-child(2) { width: 38vw; height: 18vh; right: 4%; top: 4vh; animation-duration: 23s; animation-delay: -8s; background: rgba(150, 210, 255, 0.22); }
+.sea-surface i:nth-child(3) { width: 30vw; height: 16vh; left: 36%; top: 14vh; animation-duration: 27s; animation-delay: -4s; background: rgba(200, 238, 255, 0.16); }
+@keyframes light-drift { to { transform: translate(6vw, 3vh) scale(1.15); } }
+/* 바닥 물결: 흐릿하고 둥글게 */
+.sea-waves { height: clamp(110px, 20vh, 200px); }
+.sea-waves .w1 { fill: rgba(110, 180, 240, 0.14); filter: blur(3px); }
+.sea-waves .w2 { fill: rgba(30, 90, 170, 0.35); filter: blur(1.5px); }
+.sea-waves .w3 { fill: rgba(5, 31, 72, 0.9); filter: blur(0.6px); }
+.sea-waves::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(180deg, rgba(5, 31, 72, 0), #051f48); }
+
+/* 순서: 유리구슬 → 이름 → Echo of a Moment → 시작 */
+#screen-title .hero-drop { order: 1; }
+#screen-title .title { order: 2; }
+#screen-title .subtitle { order: 3; }
+#screen-title #btn-start { order: 4; }
+.hero-drop { width: 92px; height: 92px; margin-bottom: 34px; border-radius: 50%;
+  background:
+    radial-gradient(ellipse 34% 24% at 36% 26%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 100%),
+    radial-gradient(circle at 60% 78%, rgba(190, 235, 255, 0.55) 0, rgba(255, 255, 255, 0) 42%),
+    radial-gradient(circle at 50% 45%, rgba(150, 210, 250, 0.35), rgba(60, 130, 210, 0.45) 62%, rgba(20, 70, 150, 0.7) 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), inset -8px -12px 22px rgba(4, 30, 80, 0.35),
+    0 0 60px 10px rgba(140, 205, 255, 0.22), 0 24px 40px -16px rgba(0, 10, 40, 0.6);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+#screen-title .title { margin: 0; font-family: var(--sans); font-weight: 600; font-size: clamp(54px, 7.2vw, 108px); line-height: 1.05;
+  letter-spacing: -0.035em; padding-left: 0; color: #fff; text-shadow: 0 0 40px rgba(150, 210, 255, 0.35), 0 4px 24px rgba(0, 20, 60, 0.35); }
+#screen-title .subtitle { margin: 18px 0 0; font-family: var(--sans); font-weight: 300; font-size: clamp(18px, 1.6vw, 24px); line-height: 1.4;
+  letter-spacing: 0.01em; text-transform: none; white-space: normal; color: rgba(225, 240, 252, 0.78); -webkit-text-stroke: 0; opacity: 1; }
+#screen-title #btn-start { margin-top: 48px; padding: 17px 52px; border-radius: 999px; font-weight: 500; font-size: 18px; color: var(--deep);
+  background: rgba(255, 255, 255, 0.9); box-shadow: 0 0 0 6px rgba(255, 255, 255, 0.1), 0 18px 40px -16px rgba(0, 10, 40, 0.7); }
+#screen-title #btn-start:hover { background: #fff; color: var(--blue); box-shadow: 0 0 0 9px rgba(255, 255, 255, 0.12), 0 22px 46px -16px rgba(0, 10, 40, 0.8); }
+.lang-toggle { border-color: rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.12); }
+@media (prefers-reduced-motion: reduce) { .sea-surface i { animation: none; } }
+
+/* ---------- 다른 곳의 날카로운 끝 다듬기 ---------- */
+.stepper::before { height: 1.5px; border-radius: 2px; background: rgba(26, 79, 181, 0.16); }
+.reply::before { height: 2px; border-radius: 2px; }
+.progress { height: 12px; }
+.qr-box { border-radius: 22px; }
+.grain, .result-main .grain { border-radius: 20px; }
+.tag { padding: 9px 20px; }
+.btn-back::before { border-radius: 1px; }
+
+/* ---------- '처음으로'는 늘 누를 수 있게: 뒤로 단추를 화면 맨 앞으로 + 맨 위 왼쪽 고정 단추 ---------- */
+.btn-back { z-index: 20; }
+#screen-intro .intro-sea { z-index: 0; }
+.topbar { justify-content: space-between; }
+.btn-home { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px 9px 14px; border: 0.5px solid rgba(255, 255, 255, 0.8); border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55); color: var(--deep); font: inherit; font-size: 15px; font-weight: 500; cursor: pointer;
+  -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 1px 2px rgba(11, 47, 107, 0.06), 0 8px 22px -12px rgba(11, 47, 107, 0.3);
+  transition: transform 0.4s var(--spring), background 0.3s ease; }
+.btn-home::before { content: ""; width: 16px; height: 16px; background: currentColor;
+  -webkit-mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11.5L12 5l8 6.5'/%3E%3Cpath d='M6.5 10v8.5h11V10'/%3E%3C/svg%3E");
+          mask: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11.5L12 5l8 6.5'/%3E%3Cpath d='M6.5 10v8.5h11V10'/%3E%3C/svg%3E"); }
+.btn-home:hover { background: rgba(255, 255, 255, 0.85); }
+.btn-home:active { transform: scale(0.95); }
+.btn-home:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+/* 맨 위에 '처음으로'가 생겼으니, 화면 안의 같은 '처음으로'(주제 고르기)는 겹치지 않게 숨김 */
+#screen-choose .btn-back[data-go="title"] { display: none; }

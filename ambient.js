@@ -230,7 +230,9 @@
   }
 
   function drawStaves(t) {
-    for (const s of staves) {
+    const soft = document.body.dataset.screen === "title" ? 0.35 : 1;   // 첫 화면: 오선을 아주 옅게 (날카로워 보이지 않게)
+    for (const s0 of staves) {
+      const s = { ...s0, alpha: s0.alpha * soft };
       const grad = ctx.createLinearGradient(0, 0, W, 0);
       grad.addColorStop(0, rgba(tone(GOLD), 0));
       grad.addColorStop(0.2, rgba(tone(GOLD), s.alpha * intensity));
