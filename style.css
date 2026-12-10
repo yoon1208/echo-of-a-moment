@@ -1420,3 +1420,78 @@ body:not([data-screen="title"]):not([data-screen="intro"]) .topbar {
   .lang-menu { top: 16px; right: 16px; }
   .lang-toggle span { display: none; }
 }
+
+/* =====================================================================================================
+   2026-12-10 수정 2: 푸른빛·네이비 유지 · 첫 화면을 더 바다처럼 · 왼쪽 위 이름 빼기 · 오른쪽 위 단계 = 작은 투명 유리구슬
+   ===================================================================================================== */
+.brand { display: none; }
+.topbar { justify-content: flex-end; }
+body:not([data-screen="title"]):not([data-screen="intro"]) .topbar { background: none; }
+
+/* 밝은 화면도 네이비 기운을 조금 더 */
+body:not([data-screen="title"]):not([data-screen="intro"]) {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -10%, #ffffff 0%, rgba(255, 255, 255, 0) 70%),
+    linear-gradient(180deg, #f3f8fc 0%, #e6eff8 55%, #d3e2f1 100%);
+}
+
+/* ---------- 첫 화면: 바다 (물 위 햇빛 → 깊은 네이비) ---------- */
+body[data-screen="title"] {
+  background:
+    radial-gradient(ellipse 55% 30% at 50% 0%, rgba(160, 220, 255, 0.55) 0%, rgba(160, 220, 255, 0) 70%),
+    radial-gradient(ellipse 60% 45% at 50% 58%, rgba(60, 140, 215, 0.35) 0%, rgba(20, 80, 160, 0) 70%),
+    linear-gradient(180deg, #1d6fb3 0%, #11559a 22%, #0b3d7a 50%, #072a5a 75%, #04183a 100%);
+}
+#screen-title .ripples { display: none; }
+.sea-surface { position: absolute; left: -10%; right: -10%; top: 0; height: 46vh; pointer-events: none; opacity: 0.55; mix-blend-mode: screen;
+  background:
+    repeating-radial-gradient(ellipse 140px 46px at 30% 20%, rgba(200, 240, 255, 0) 0 18px, rgba(200, 240, 255, 0.16) 20px 22px, rgba(200, 240, 255, 0) 25px 40px),
+    repeating-radial-gradient(ellipse 110px 38px at 70% 35%, rgba(200, 240, 255, 0) 0 14px, rgba(200, 240, 255, 0.12) 16px 18px, rgba(200, 240, 255, 0) 21px 34px);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%);
+          mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.5) 45%, transparent 100%);
+  animation: caustic 14s ease-in-out infinite alternate; }
+@keyframes caustic { to { transform: translateX(3%) scaleY(1.08); opacity: 0.35; } }
+.sea-waves { position: absolute; left: 0; right: 0; bottom: 0; height: clamp(90px, 16vh, 170px); overflow: hidden; pointer-events: none; }
+.sea-waves svg { position: absolute; bottom: 0; left: 0; width: 200%; height: 100%; }
+.sea-waves .w1 { fill: rgba(70, 150, 220, 0.18); height: 100%; animation: wave-roll 22s linear infinite; }
+.sea-waves .w2 { fill: rgba(20, 70, 150, 0.45); height: 78%; animation: wave-roll 15s linear infinite reverse; }
+.sea-waves .w3 { fill: #04183a; height: 55%; animation: wave-roll 11s linear infinite; }
+@keyframes wave-roll { to { transform: translateX(-50%); } }
+.hero-drop { width: 60px; height: 60px; }
+@media (prefers-reduced-motion: reduce) { .sea-surface, .sea-waves svg { animation: none; } }
+
+/* ---------- 오른쪽 위 단계: 실에 꿴 작은 투명 유리구슬 (이야기가 한 알씩 채워지듯) ---------- */
+.stepper { position: relative; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5); border: 0.5px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 1px 2px rgba(11, 47, 107, 0.06), 0 8px 22px -12px rgba(11, 47, 107, 0.3); }
+.stepper::before { content: ""; position: absolute; left: 22px; right: 22px; top: 50%; height: 1px; background: rgba(26, 79, 181, 0.22); }
+.stepper li, .stepper li.now, .stepper li.done { position: relative; padding: 0; gap: 0; background: none; box-shadow: none; color: var(--deep); }
+.stepper li span { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 12px;
+  color: var(--deep); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
+.stepper li.now span { opacity: 0.8; }
+.stepper li:hover span { opacity: 0.6; }
+.stepper i, .stepper li.done i, .stepper li.now i {
+  width: 12px; height: 12px; border: 0; font-size: 0; color: transparent; border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 14%, rgba(255, 255, 255, 0) 32%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.25) 0 55%, rgba(26, 79, 181, 0.22) 100%);
+  box-shadow: inset 0 0 0 0.5px rgba(26, 79, 181, 0.35), inset -1px -2px 3px rgba(11, 47, 107, 0.15), 0 1px 2px rgba(11, 47, 107, 0.12);
+  transition: transform 0.5s var(--spring), background 0.5s ease, box-shadow 0.5s ease; }
+.stepper li.done i {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95) 0 14%, rgba(255, 255, 255, 0) 32%),
+    radial-gradient(circle at 50% 60%, #8cc6ef 0%, #2f6ee0 80%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.5), inset -1px -2px 3px rgba(4, 24, 58, 0.35), 0 2px 5px -1px rgba(26, 79, 181, 0.5); }
+.stepper li.now i { transform: scale(1.55);
+  background:
+    radial-gradient(circle at 32% 28%, #fff 0 14%, rgba(255, 255, 255, 0) 32%),
+    radial-gradient(circle at 50% 62%, #a8dbff 0%, #1a4fb5 75%, #0b2f6b 100%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), inset -1px -2px 3px rgba(4, 24, 58, 0.4),
+    0 0 0 3px rgba(159, 211, 234, 0.35), 0 3px 8px -1px rgba(26, 79, 181, 0.6);
+  animation: bead-now 3.2s ease-in-out infinite; }
+@keyframes bead-now { 50% { box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), inset -1px -2px 3px rgba(4, 24, 58, 0.4), 0 0 0 5px rgba(159, 211, 234, 0.2), 0 3px 10px -1px rgba(26, 79, 181, 0.7); } }
+@media (max-width: 900px) { .stepper li span { display: block; } }
+@media (prefers-reduced-motion: reduce) { .stepper li.now i { animation: none; } }
+/* 아래 양쪽 개발 표시(아두이노 연결 상태·개발용 안내)는 화면에서 숨김 — 요소는 남겨 스크립트는 그대로 */
+.footer { display: none; }
+@media (max-width: 900px) { .result-main > .bead-stage { width: 100%; align-self: stretch; } }
