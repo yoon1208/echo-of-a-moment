@@ -332,70 +332,102 @@
     ctx.shadowBlur = 0;
   }
 
-  // ---------- 흰띠 주황 물고기 (흰동가리): 멀리서 은은하게, 천천히 유유히 (2026-12-10)
-  const FISH_N = 5;
+  // ---------- 물고기 다섯 종이 한 마리씩: 멀리서 은은하게, 천천히 유유히 (2026-12-10)
+  //   흰동가리 · 블루탱 · 노랑둥이(옐로탱) · 엔젤피시 · 카디널테트라
+  const SPECIES = ["clown", "bluetang", "yellowtang", "angel", "tetra"];
+  const SIZE = { clown: 1, bluetang: 1.15, yellowtang: 1.05, angel: 1.1, tetra: 0.6 };
   const fish = [];
-  function makeFish(scatter, follow) {
-    const depth = follow ? follow.depth : rand(0, 1);              // 0 = 가까이, 1 = 멀리
-    const dir = follow ? follow.dir : (Math.random() < 0.5 ? 1 : -1);
-    const L = follow ? follow.L * rand(0.7, 0.85) : 50 - depth * 20 + rand(-4, 4);
-    const x = follow ? follow.x - dir * rand(50, 90) : scatter ? rand(0, W) : (dir > 0 ? -80 - rand(0, 300) : W + 80 + rand(0, 300));
-    const y = follow ? follow.baseY + rand(-28, 28) : rand(0.18, 0.88) * H;
-    return { x, baseY: y, y, dir, L, depth, speed: (follow ? follow.speed : rand(0.012, 0.022)) * (1 - depth * 0.35),
-      phase: rand(0, 6.28), yAmp: rand(8, 22), wag: rand(0.005, 0.008), alpha: 0.5 - depth * 0.2, pause: 0 };
+  function makeFish(scatter, sp) {
+    const depth = rand(0, 1);                                         // 0 = 가까이, 1 = 멀리
+    const dir = Math.random() < 0.5 ? 1 : -1;
+    const L = (50 - depth * 20 + rand(-4, 4)) * SIZE[sp];
+    const x = scatter ? rand(0, W) : (dir > 0 ? -80 - rand(0, 500) : W + 80 + rand(0, 500));
+    const y = rand(0.16, 0.88) * H;
+    return { sp, x, baseY: y, y, dir, L, depth, speed: rand(0.011, 0.02) * (1 - depth * 0.35) * (sp === "tetra" ? 1.3 : 1),
+      phase: rand(0, 6.28), yAmp: rand(8, 22), wag: rand(0.005, 0.008) * (sp === "tetra" ? 1.5 : 1), alpha: 0.46 - depth * 0.18, pause: 0 };
   }
-  function seedFish() {
-    fish.length = 0;
-    for (let i = 0; i < FISH_N; i++) {
-      const f = makeFish(true);
-      fish.push(f);
-      if (i === 1) fish.push(makeFish(true, f));   // 한 쌍은 나란히
-    }
-  }
+  function seedFish() { fish.length = 0; for (const sp of SPECIES) fish.push(makeFish(true, sp)); }
+
   // 한 마리씩 작은 판에 온전히 그린 뒤 통째로 연하게 얹는다 (지느러미와 몸이 겹친 자리가 탁해지지 않게)
   const fishCv = document.createElement("canvas");
   const fctx = fishCv.getContext("2d");
-  function fishBody(L, wag) {
-    const S = Math.ceil(L * 1.5 * dpr);
+  function fishBody(sp, L, wag) {
+    const S = Math.ceil(L * 1.6 * dpr);
     if (fishCv.width !== S) { fishCv.width = fishCv.height = S; }
+    fctx.setTransform(1, 0, 0, 1, 0, 0);
+    fctx.clearRect(0, 0, S, S);
     fctx.setTransform(dpr, 0, 0, dpr, S / 2 + L * 0.1 * dpr, S / 2);
-    fctx.clearRect(-S, -S, S * 2, S * 2);
-    fishShape(fctx, L, wag);
+    fishShape(fctx, sp, L, wag);
     return S;
   }
-  function fishShape(c, L, wag) {
-    const o = [255, 150, 72], w = [255, 248, 240], k = [70, 40, 36];
-    // 꼬리 (꼬리자루를 축으로 살랑)
-    c.save();
-    c.translate(-L * 0.36, 0); c.rotate(wag);
-    c.fillStyle = rgba(o, 1);
-    c.beginPath(); c.moveTo(0, 0);
-    c.quadraticCurveTo(-L * 0.16, -L * 0.24, -L * 0.26, -L * 0.2);
-    c.quadraticCurveTo(-L * 0.2, 0, -L * 0.26, L * 0.2);
-    c.quadraticCurveTo(-L * 0.16, L * 0.24, 0, 0); c.fill();
-    c.strokeStyle = rgba(k, 0.3); c.lineWidth = Math.max(0.6, L * 0.02); c.stroke();
-    c.restore();
-    // 등지느러미·배지느러미
-    c.fillStyle = rgba(o, 1);
-    c.beginPath(); c.ellipse(-L * 0.02, -L * 0.2, L * 0.22, L * 0.1, -0.1, Math.PI, 0); c.fill();
-    c.beginPath(); c.ellipse(-L * 0.04, L * 0.19, L * 0.14, L * 0.07, 0.15, 0, Math.PI); c.fill();
-    // 몸통 + 흰 띠 세 줄 (몸 안에서만)
-    c.save();
-    c.beginPath(); c.ellipse(0, 0, L * 0.42, L * 0.25, 0, 0, Math.PI * 2);
-    c.fillStyle = rgba(o, 1); c.fill();
-    c.clip();
-    const band = (cx, bw) => {
-      c.fillStyle = rgba(w, 0.95);
-      c.beginPath(); c.ellipse(cx, 0, bw, L * 0.3, 0, 0, Math.PI * 2); c.fill();
-      c.strokeStyle = rgba(k, 0.4); c.lineWidth = Math.max(0.6, L * 0.02); c.stroke();
+  function fishShape(c, sp, L, wag) {
+    const K = [50, 34, 34];
+    const ell = (x, y, rx, ry, rot, col, a = 1) => { c.fillStyle = rgba(col, a); c.beginPath(); c.ellipse(x, y, rx, ry, rot || 0, 0, Math.PI * 2); c.fill(); };
+    const tail = (bx, col, h = 0.22, len = 0.26, fork = 0.2) => {
+      c.save(); c.translate(bx, 0); c.rotate(wag); c.fillStyle = rgba(col, 1);
+      c.beginPath(); c.moveTo(0, 0);
+      c.quadraticCurveTo(-L * len * 0.6, -L * h * 1.1, -L * len, -L * h);
+      c.quadraticCurveTo(-L * (len - fork * 0.3), 0, -L * len, L * h);
+      c.quadraticCurveTo(-L * len * 0.6, L * h * 1.1, 0, 0); c.fill(); c.restore();
     };
-    band(L * 0.2, L * 0.045); band(-L * 0.04, L * 0.06); band(-L * 0.31, L * 0.035);
-    c.restore();
-    // 볼에 비친 햇빛 한 점, 눈
-    c.fillStyle = rgba([255, 230, 190], 0.35);
-    c.beginPath(); c.ellipse(L * 0.06, -L * 0.1, L * 0.16, L * 0.05, -0.2, 0, Math.PI * 2); c.fill();
-    c.fillStyle = rgba(k, 0.9);
-    c.beginPath(); c.arc(L * 0.3, -L * 0.04, Math.max(0.9, L * 0.035), 0, Math.PI * 2); c.fill();
+    const eye = (x, y, r = 0.035) => { ell(x, y, Math.max(1, L * r), Math.max(1, L * r), 0, [255, 252, 245], 0.9); ell(x + L * 0.006, y, Math.max(0.7, L * r * 0.6), Math.max(0.7, L * r * 0.6), 0, K, 0.95); };
+    const shine = (x, y, rx, ry) => ell(x, y, L * rx, L * ry, -0.2, [255, 236, 200], 0.28);   // 햇빛이 비친 자리
+    const body = (rx, ry, col, deco) => {
+      c.save(); c.beginPath(); c.ellipse(0, 0, L * rx, L * ry, 0, 0, Math.PI * 2);
+      c.fillStyle = rgba(col, 1); c.fill(); c.clip(); if (deco) deco(); c.restore();
+    };
+    if (sp === "clown") {
+      const O = [255, 150, 72], Wt = [255, 248, 240];
+      tail(-L * 0.36, O);
+      ell(-L * 0.02, -L * 0.2, L * 0.22, L * 0.1, -0.1, O); ell(-L * 0.04, L * 0.19, L * 0.14, L * 0.07, 0.15, O);
+      body(0.42, 0.25, O, () => {
+        for (const [cx, bw] of [[0.2, 0.045], [-0.04, 0.06], [-0.31, 0.035]]) {
+          c.fillStyle = rgba(Wt, 0.95); c.beginPath(); c.ellipse(L * cx, 0, L * bw, L * 0.3, 0, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = rgba(K, 0.4); c.lineWidth = Math.max(0.6, L * 0.02); c.stroke();
+        }
+      });
+      shine(0.06, -0.1, 0.16, 0.05); eye(0.3, -0.04);
+    } else if (sp === "bluetang") {
+      const B = [64, 118, 228], Y = [255, 214, 72], N = [22, 30, 70];
+      tail(-L * 0.38, Y, 0.2, 0.22, 0.4);
+      ell(-L * 0.04, -L * 0.22, L * 0.32, L * 0.07, 0, B); ell(-L * 0.06, L * 0.22, L * 0.26, L * 0.06, 0, B);
+      body(0.42, 0.28, B, () => {
+        c.fillStyle = rgba(N, 0.85); c.beginPath();                  // 등을 따라 휘는 짙은 무늬
+        c.moveTo(L * 0.28, -L * 0.1);
+        c.quadraticCurveTo(L * 0.02, -L * 0.3, -L * 0.36, -L * 0.04);
+        c.quadraticCurveTo(-L * 0.1, -L * 0.02, -L * 0.02, L * 0.06);
+        c.quadraticCurveTo(L * 0.12, -L * 0.14, L * 0.28, -L * 0.1); c.fill();
+      });
+      ell(L * 0.08, L * 0.08, L * 0.07, L * 0.03, 0.4, Y, 0.9);      // 노란 가슴지느러미
+      shine(0.12, -0.14, 0.12, 0.04); eye(0.3, -0.06);
+    } else if (sp === "yellowtang") {
+      const Y = [255, 212, 76];
+      tail(-L * 0.3, Y, 0.18, 0.18, 0.3);
+      c.fillStyle = rgba(Y, 1);                                       // 크고 둥근 위아래 지느러미
+      c.beginPath(); c.moveTo(L * 0.2, -L * 0.2); c.quadraticCurveTo(-L * 0.05, -L * 0.52, -L * 0.3, -L * 0.08); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(L * 0.18, L * 0.2); c.quadraticCurveTo(-L * 0.05, L * 0.5, -L * 0.3, L * 0.08); c.closePath(); c.fill();
+      body(0.34, 0.3, Y, () => ell(-L * 0.27, 0, L * 0.02, L * 0.05, 0, [255, 255, 250], 0.9));
+      ell(L * 0.36, L * 0.04, L * 0.07, L * 0.035, 0.2, Y);           // 뾰족한 주둥이
+      shine(0.06, -0.12, 0.14, 0.05); eye(0.22, -0.08);
+    } else if (sp === "angel") {
+      const P = [238, 232, 214], D = [60, 52, 50];
+      tail(-L * 0.24, P, 0.16, 0.16, 0.2);
+      c.fillStyle = rgba(P, 0.95);                                    // 길게 늘어진 지느러미
+      c.beginPath(); c.moveTo(L * 0.14, -L * 0.24); c.quadraticCurveTo(-L * 0.02, -L * 0.62, -L * 0.34, -L * 0.6); c.quadraticCurveTo(-L * 0.12, -L * 0.3, -L * 0.2, -L * 0.1); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(L * 0.14, L * 0.24); c.quadraticCurveTo(-L * 0.02, L * 0.62, -L * 0.34, L * 0.6); c.quadraticCurveTo(-L * 0.12, L * 0.3, -L * 0.2, L * 0.1); c.closePath(); c.fill();
+      body(0.3, 0.3, P, () => {
+        for (const cx of [0.17, -0.02, -0.2]) { c.fillStyle = rgba(D, 0.8); c.fillRect(L * (cx - 0.035), -L * 0.4, L * 0.07, L * 0.8); }
+      });
+      shine(0.04, -0.12, 0.12, 0.05); eye(0.2, -0.05);
+    } else {   // tetra
+      const R = [235, 82, 90], Nb = [90, 210, 255], S0 = [200, 210, 220];
+      tail(-L * 0.4, S0, 0.14, 0.2, 0.4);
+      body(0.45, 0.15, S0, () => {
+        c.fillStyle = rgba(R, 0.95); c.fillRect(-L * 0.5, 0, L, L * 0.2);
+        c.fillStyle = rgba(Nb, 0.95); c.fillRect(-L * 0.5, -L * 0.06, L, L * 0.06);
+      });
+      eye(0.32, -0.03, 0.04);
+    }
   }
   function drawFish(t, dt) {
     if (!fish.length) seedFish();
@@ -407,16 +439,15 @@
       if (f.pause > 0) f.pause -= dt; else if (Math.random() < dt / 9000) f.pause = rand(600, 1800);
       const go = f.pause > 0 ? 0.25 : 1;
       f.x += f.dir * f.speed * go * dt;
-      const sway = Math.sin(t * 0.0005 + f.phase);
-      f.y = f.baseY + sway * f.yAmp;
-      if ((f.dir > 0 && f.x > W + 120) || (f.dir < 0 && f.x < -120)) { fish[i] = makeFish(false); continue; }
+      f.y = f.baseY + Math.sin(t * 0.0005 + f.phase) * f.yAmp;
+      if ((f.dir > 0 && f.x > W + 120) || (f.dir < 0 && f.x < -120)) { fish[i] = makeFish(false, f.sp); continue; }
       ctx.save();
       ctx.globalAlpha = f.alpha * vis;
       if (f.depth > 0.5) ctx.filter = "blur(0.8px)";
       ctx.translate(f.x, f.y);
       ctx.scale(f.dir, 1);
       ctx.rotate(Math.cos(t * 0.0005 + f.phase) * 0.12);   // 오르내릴 때 고개도 살짝
-      const S = fishBody(f.L, Math.sin(t * f.wag * (go < 1 ? 0.5 : 1) + f.phase) * 0.35);
+      const S = fishBody(f.sp, f.L, Math.sin(t * f.wag * (go < 1 ? 0.5 : 1) + f.phase) * 0.35);
       ctx.drawImage(fishCv, -S / 2 / dpr - f.L * 0.1, -S / 2 / dpr, S / dpr, S / dpr);
       ctx.restore();
     }

@@ -1446,3 +1446,14 @@ body .choice-label { font-family: var(--serif); font-size: clamp(23px, 2.4vw, 29
 /* 그랜디플로라는 획이 아주 가늘어 물속에서 흐려 보이므로 살짝 도톰하게 + 은은한 빛 */
 .title { -webkit-text-stroke: 1.2px currentColor; }
 .heading, .pick-heading, .card-title, .mail-title, .bead-name { -webkit-text-stroke: 0.6px currentColor; text-shadow: 0 0 18px rgba(255, 236, 205, 0.25); }
+
+/* 2026-12-10 조금 더 깊은 바다: 민트·햇살의 온기는 그대로, 전체 밝기만 한 단계 낮춤 */
+body { background:
+    radial-gradient(ellipse 60% 30% at 50% -6%, rgba(255, 220, 175, 0.15) 0%, rgba(255, 220, 175, 0) 70%),
+    radial-gradient(ellipse 75% 42% at 50% -10%, rgba(120, 215, 190, 0.2) 0%, rgba(70, 170, 160, 0.07) 45%, rgba(30, 110, 110, 0) 75%),
+    radial-gradient(ellipse 90% 40% at 50% 112%, rgba(120, 80, 62, 0.12) 0%, rgba(0, 0, 0, 0) 70%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, #154549 0%, #10363f 26%, #0b2734 56%, #071824 82%, #040e17 100%);
+  background-color: #040e17; background-attachment: fixed; }
+#sun { opacity: 0.85; }
+body:not([data-screen="title"]) #sun { opacity: 0.5; }
