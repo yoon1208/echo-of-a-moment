@@ -63,6 +63,10 @@
   const rand = (a, b) => a + Math.random() * (b - a);
   const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  // 밝은 화면(첫 화면·감정 건지기 밖)에서는 낮의 물빛으로: 아이보리 → 짙은 파랑, 금빛 → 하늘색 (2026-12-10 리디자인)
+  const DARK_SCREENS = ["title", "intro"];
+  const DAY = new Map([[IVORY, [26, 79, 181]], [GOLD, [79, 150, 200]], [SEA, [96, 160, 205]]]);
+  const tone = (c) => (DARK_SCREENS.includes(document.body.dataset.screen) ? c : DAY.get(c) || c);
   const readSerif = () => getComputedStyle(document.documentElement).getPropertyValue("--serif").trim() || "serif";
   let serif = readSerif();   // 언어가 바뀌면 그 언어의 글꼴로 다시 읽는다
 
@@ -116,14 +120,14 @@
   function drawSurface(t) {
     const band = H * 0.22;
     const g = ctx.createLinearGradient(0, 0, 0, band);
-    g.addColorStop(0, rgba(SEA, 0.12 * intensity));
-    g.addColorStop(1, rgba(SEA, 0));
+    g.addColorStop(0, rgba(tone(SEA), 0.12 * intensity));
+    g.addColorStop(1, rgba(tone(SEA), 0));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, band);
     ctx.lineWidth = 1;
     for (let k = 0; k < 4; k++) {
       const yb = 6 + k * 14, ph = t * (0.0004 + k * 0.00012) + k * 1.7;
-      ctx.strokeStyle = rgba(SEA, (0.14 - k * 0.028) * intensity);
+      ctx.strokeStyle = rgba(tone(SEA), (0.14 - k * 0.028) * intensity);
       ctx.beginPath();
       for (let x = 0; x <= W; x += 10) {
         const y = yb + Math.sin(x * 0.012 + ph) * 4 + Math.sin(x * 0.031 - ph * 1.6) * 2.2;
@@ -142,9 +146,9 @@
       const top = r.x + sway * 30, len = H * 0.95, spread = r.w * (1.6 + 0.3 * sway);
       const bx = top + (r.tilt + sway * 0.05) * len;
       const g = ctx.createLinearGradient(0, 0, 0, len);
-      g.addColorStop(0, rgba(SEA, a));
-      g.addColorStop(0.55, rgba(SEA, a * 0.35));
-      g.addColorStop(1, rgba(SEA, 0));
+      g.addColorStop(0, rgba(tone(SEA), a));
+      g.addColorStop(0.55, rgba(tone(SEA), a * 0.35));
+      g.addColorStop(1, rgba(tone(SEA), 0));
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.moveTo(top - r.w * 0.25, 0);
@@ -165,7 +169,7 @@
       const x = b.x + Math.sin(t * b.ws + b.wob) * (2 + b.r);
       const fadeTop = Math.min(1, b.y / (H * 0.25));   // 수면 가까이 가면 흐려진다
       const a = b.a * fadeTop * (0.5 + 0.5 * intensity);
-      ctx.strokeStyle = rgba(SEA, a);
+      ctx.strokeStyle = rgba(tone(SEA), a);
       ctx.lineWidth = b.r > 3.5 ? 1 : 0.8;
       ctx.beginPath();
       ctx.arc(x, b.y, b.r, 0, Math.PI * 2);
@@ -228,11 +232,11 @@
   function drawStaves(t) {
     for (const s of staves) {
       const grad = ctx.createLinearGradient(0, 0, W, 0);
-      grad.addColorStop(0, rgba(GOLD, 0));
-      grad.addColorStop(0.2, rgba(GOLD, s.alpha * intensity));
-      grad.addColorStop(0.5, rgba(IVORY, s.alpha * 1.2 * intensity));
-      grad.addColorStop(0.8, rgba(GOLD, s.alpha * intensity));
-      grad.addColorStop(1, rgba(GOLD, 0));
+      grad.addColorStop(0, rgba(tone(GOLD), 0));
+      grad.addColorStop(0.2, rgba(tone(GOLD), s.alpha * intensity));
+      grad.addColorStop(0.5, rgba(tone(IVORY), s.alpha * 1.2 * intensity));
+      grad.addColorStop(0.8, rgba(tone(GOLD), s.alpha * intensity));
+      grad.addColorStop(1, rgba(tone(GOLD), 0));
       ctx.strokeStyle = grad;
       ctx.lineWidth = 1;
       const ph = s.phase + t * s.speed * 6;
@@ -257,7 +261,7 @@
       if (d.x < -4) d.x = W + 4; else if (d.x > W + 4) d.x = -4;
       const a = (0.25 + 0.35 * Math.sin(t * d.tws + d.tw)) * intensity;
       if (a <= 0) continue;
-      ctx.fillStyle = rgba(d.gold ? GOLD : SEA, a);   // 금빛 달빛 조각과 푸른 야광 플랑크톤
+      ctx.fillStyle = rgba(tone(d.gold ? GOLD : SEA), a);   // 금빛 달빛 조각과 푸른 야광 플랑크톤
       ctx.beginPath();
       ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
       ctx.fill();
@@ -298,7 +302,7 @@
       ctx.translate(n.x, n.y + Math.sin(t * 0.0005 + n.sway) * 8);
       ctx.rotate(n.tilt + Math.sin(t * 0.0003 + n.sway) * 0.08);
       ctx.font = `${n.size}px ${serif}`;
-      ctx.fillStyle = rgba(n.color, a);
+      ctx.fillStyle = rgba(tone(n.color), a);
       ctx.fillText(n.text, 0, 0);
       ctx.restore();
     }
@@ -323,9 +327,9 @@
       const y = w.y + Math.sin(t * 0.0004 + w.sway) * 6;
       // 영어는 기울인 세리프로 조금 작게 — 한글 낱말과 같은 무게로 보이게
       ctx.font = isLatin(w.text) ? `italic ${Math.round(w.size * 0.9)}px ${serif}` : `${w.size}px ${serif}`;
-      ctx.shadowColor = rgba(w.color, Math.min(1, a * 1.6));
+      ctx.shadowColor = rgba(tone(w.color), Math.min(1, a * 1.6));
       ctx.shadowBlur = w.size * (w.mine ? 1.1 : 0.7);
-      ctx.fillStyle = rgba(w.color, a);
+      ctx.fillStyle = rgba(tone(w.color), a);
       ctx.fillText(w.text, w.x, y);
       if (w.feel) { w.ha = a; w.hy = y; w.hw = ctx.measureText(w.text).width; }   // 눌렀는지 알아보기 위한 자리
     }

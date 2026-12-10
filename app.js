@@ -319,7 +319,7 @@ function drawListen() {
   const dur = listen.audio.duration || 0;
   const at = dur ? listen.audio.currentTime / dur : 0;
   const gap = H / 6;   // 오선 다섯 줄
-  ctx.strokeStyle = "rgba(201,169,107,0.22)";
+  ctx.strokeStyle = css.getPropertyValue("--wave-line").trim() || "rgba(201,169,107,0.22)";   // 밝은 화면: 옅은 파랑 (style.css)
   ctx.lineWidth = 1;
   for (let i = 1; i <= 5; i++) {
     ctx.beginPath(); ctx.moveTo(0, Math.round(i * gap) + 0.5); ctx.lineTo(W, Math.round(i * gap) + 0.5); ctx.stroke();
@@ -332,7 +332,7 @@ function drawListen() {
       const played = (i + 0.5) / n <= at;
       ctx.shadowBlur = played ? 10 : 0;
       ctx.shadowColor = bead;
-      ctx.fillStyle = played ? bead : "rgba(236,227,207,0.28)";
+      ctx.fillStyle = played ? bead : (css.getPropertyValue("--wave-idle").trim() || "rgba(236,227,207,0.28)");
       ctx.fillRect(i * slot + (slot - bw) / 2, (H - h) / 2, bw, h);
     }
   }
@@ -1396,7 +1396,23 @@ function buildWords() {
 // 첫 화면 오른쪽 위: 언어 고르기 (기본 한국어)
 function initLang() {
   window.I18N.apply();   // 한국어 원문을 기억해 둔다
-  document.querySelectorAll(".lang-pick button").forEach((b) => b.addEventListener("click", () => window.I18N.setLang(b.dataset.lang)));
+  // 언어: 'Language' 를 누르면 네 언어 목록이 열리고, 고르면 닫힌다
+  const langMenu = $("lang-menu"), langToggle = $("lang-toggle"), langPick = $("lang-pick");
+  const setLangOpen = (open) => {
+    langPick.hidden = !open; langToggle.setAttribute("aria-expanded", String(open)); langMenu.classList.toggle("open", open);
+    if (open) (langPick.querySelector('[aria-checked="true"]') || langPick.querySelector("button")).focus();
+  };
+  const showLang = () => {
+    const on = langPick.querySelector('[aria-checked="true"]');
+    if (on) $("lang-current").textContent = on.textContent;
+  };
+  langToggle.addEventListener("click", (e) => { e.stopPropagation(); setLangOpen(langPick.hidden); });
+  document.addEventListener("click", (e) => { if (!langMenu.contains(e.target)) setLangOpen(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !langPick.hidden) { setLangOpen(false); langToggle.focus(); } });
+  document.querySelectorAll(".lang-pick button").forEach((b) => b.addEventListener("click", () => {
+    window.I18N.setLang(b.dataset.lang); showLang(); setLangOpen(false); langToggle.focus();
+  }));
+  showLang();
   window.I18N.onChange((lang) => {
     buildChoices();
     if (pick.ev) buildSwatches(pick.ev);   // 정해진 구슬 색 이름도 새 언어로
@@ -1523,3 +1539,26 @@ async function init() {
 }
 
 init();
+
+
+// ---------- 맨 위 단계 표시 (2026-12-10 리디자인): 지금 화면이 몇 번째 단계인지. 흐름 코드는 건드리지 않고 화면 이름만 본다
+(function initStepper() {
+  const list = document.getElementById("stepper");
+  if (!list) return;
+  const rec = document.getElementById("screen-record");
+  const update = () => {
+    const name = document.body.dataset.screen;
+    const step = name === "prompt" ? "choose" : name === "record" ? (rec.classList.contains("has-result") ? "bead" : "record") : name;
+    const items = [...list.querySelectorAll("li")].filter((li) => !li.hidden);
+    const at = items.findIndex((li) => li.dataset.step === step);
+    items.forEach((li, i) => {
+      li.classList.toggle("done", at >= 0 && i < at);
+      li.classList.toggle("now", i === at);
+      if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      li.querySelector("i").textContent = String(i + 1);
+    });
+  };
+  new MutationObserver(update).observe(document.body, { attributes: true, attributeFilter: ["data-screen", "data-site"] });
+  new MutationObserver(update).observe(rec, { attributes: true, attributeFilter: ["class"] });
+  update();
+})();

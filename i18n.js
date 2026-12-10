@@ -37,7 +37,7 @@
     },
     en: {
       "title.sub": "Echo of a Moment", "title.start": "Begin",
-      "back.home": "Back to start",
+      "back.home": "Back to start", "step.choose": "Topic", "step.record": "Record", "step.bead": "Bead", "step.listen": "Melody", "step.mail": "Sticker", "step.qr": "QR", "step.place": "Place",
       "intro.q": "In 2026, what feelings have sunk<br>to the deepest part of your memory?",
       "intro.l1": "Even a sharp shard,<br>rolled long enough by the waves, becomes a round glass bead.",
       "intro.l2": "The sea takes decades.<br>Here, it takes just ten seconds of your voice.",
@@ -100,7 +100,7 @@
     },
     ja: {
       "title.sub": "刹那の響き · Echo of a Moment", "title.start": "はじめる",
-      "back.home": "最初に戻る",
+      "back.home": "最初に戻る", "step.choose": "テーマ", "step.record": "録音", "step.bead": "玉", "step.listen": "旋律", "step.mail": "ステッカー", "step.qr": "QR", "step.place": "置く",
       "intro.q": "2026年、あなたの記憶のいちばん深いところに<br>沈んでいる感情は何ですか？",
       "intro.l1": "鋭いかけらも、<br>波に長く転がされると、まるいガラス玉になります。",
       "intro.l2": "海では何十年もかかることですが、<br>ここではあなたの声の10秒で十分です。",
@@ -160,7 +160,7 @@
     },
     zh: {
       "title.sub": "刹那回响 · Echo of a Moment", "title.start": "开始",
-      "back.home": "回到开头",
+      "back.home": "回到开头", "step.choose": "主题", "step.record": "录音", "step.bead": "珠子", "step.listen": "旋律", "step.mail": "贴纸", "step.qr": "二维码", "step.place": "放置",
       "intro.q": "2026年，在你记忆最深的地方，<br>沉着怎样的情绪？",
       "intro.l1": "再锋利的碎片，<br>被海浪久久翻滚，也会变成圆润的玻璃珠。",
       "intro.l2": "在海里需要几十年，<br>在这里，只需要你的声音十秒钟。",
