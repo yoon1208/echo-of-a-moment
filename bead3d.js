@@ -546,15 +546,29 @@
     float hash(vec3 p) { return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
     void main() {
       vec3 n = normalize(vN) * (uBack > 0.5 ? -1.0 : 1.0);
-      float fres = pow(1.0 - max(dot(n, vV), 0.0), 2.6);
-      vec3 l1 = normalize(vec3(-0.5, 0.7, 0.6)), l2 = normalize(vec3(0.6, -0.3, 0.5));
-      // 바다유리: 파도와 모래에 깎인 젖빛 표면 — 날카로운 반짝임 대신 넓고 부드러운 윤, 고운 모래알 같은 결
-      float s1 = pow(max(dot(reflect(-l1, n), vV), 0.0), 14.0) * 0.32;
-      float s2 = pow(max(dot(reflect(-l2, n), vV), 0.0), 8.0) * 0.08;
+      float ndv = max(dot(n, vV), 0.0);
+      float fres = pow(1.0 - ndv, 2.4);
+      vec3 l1 = normalize(vec3(-0.5, 0.75, 0.6)), l2 = normalize(vec3(0.6, -0.3, 0.5));
+      float ndl = dot(n, l1);
+      // 바다유리 결 (고운 모래알)
       float grain = hash(floor(vP * 140.0)) * 0.6 + hash(floor(vP * 37.0)) * 0.4;
-      float frost = 0.14 + grain * 0.08;
-      vec3 col = mix(uTint * 0.9 + 0.08, vec3(0.94, 0.97, 0.98), fres * 0.35 + frost * 0.6) + (s1 + s2);
-      float a = uBack > 0.5 ? 0.30 + fres * 0.22 : 0.10 + frost * 0.55 + fres * 0.38 + s1 * 0.5 + s2;
+      float frost = 0.1 + grain * 0.06;
+      // 입체 (2026-12-10): 빛 받는 쪽은 밝고 반대쪽은 짙은 몸통 + 또렷한 반사점 + 넓은 윤 + 가장자리 빛
+      float shade = 0.42 + 0.7 * max(ndl, 0.0) - 0.18 * max(-ndl, 0.0);
+      float spec = pow(max(dot(reflect(-l1, n), vV), 0.0), 70.0) * 1.3 + pow(max(dot(reflect(-l1, n), vV), 0.0), 12.0) * 0.22;
+      float spec2 = pow(max(dot(reflect(-l2, n), vV), 0.0), 24.0) * 0.16;
+      vec3 rimC = mix(uTint, vec3(0.9, 0.97, 1.0), 0.6);
+      vec3 col;
+      float a;
+      if (uBack > 0.5) {
+        // 안쪽 면: 빛이 유리를 지나 반대편 아래에 모인 자리(초점)가 밝게, 나머지는 깊은 색
+        float caus = pow(max(dot(n, -l1), 0.0), 4.0);
+        col = uTint * (0.32 + caus * 1.5) + caus * 0.25;
+        a = 0.34 + fres * 0.2 + caus * 0.35;
+      } else {
+        col = mix(uTint * shade + 0.04, vec3(0.94, 0.97, 0.98), frost * 0.5) + rimC * fres * 0.55 + vec3(spec + spec2);
+        a = 0.12 + frost * 0.4 + fres * 0.5 + max(-ndl, 0.0) * 0.12 + spec * 0.8 + spec2;
+      }
       gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
     }`;
   const DOT_VERT = `

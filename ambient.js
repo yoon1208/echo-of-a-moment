@@ -340,11 +340,11 @@
   function makeFish(scatter, sp) {
     const depth = rand(0, 1);                                         // 0 = 가까이, 1 = 멀리
     const dir = Math.random() < 0.5 ? 1 : -1;
-    const L = (50 - depth * 20 + rand(-4, 4)) * SIZE[sp];
+    const L = (58 - depth * 22 + rand(-4, 4)) * SIZE[sp];
     const x = scatter ? rand(0, W) : (dir > 0 ? -80 - rand(0, 500) : W + 80 + rand(0, 500));
     const y = rand(0.16, 0.88) * H;
     return { sp, x, baseY: y, y, dir, L, depth, speed: rand(0.011, 0.02) * (1 - depth * 0.35) * (sp === "tetra" ? 1.3 : 1),
-      phase: rand(0, 6.28), yAmp: rand(8, 22), wag: rand(0.005, 0.008) * (sp === "tetra" ? 1.5 : 1), alpha: 0.46 - depth * 0.18, pause: 0 };
+      phase: rand(0, 6.28), yAmp: rand(8, 22), wag: rand(0.005, 0.008) * (sp === "tetra" ? 1.5 : 1), alpha: 0.58 - depth * 0.2, pause: 0 };
   }
   function seedFish() { fish.length = 0; for (const sp of SPECIES) fish.push(makeFish(true, sp)); }
 
@@ -358,7 +358,30 @@
     fctx.clearRect(0, 0, S, S);
     fctx.setTransform(dpr, 0, 0, dpr, S / 2 + L * 0.1 * dpr, S / 2);
     fishShape(fctx, sp, L, wag);
+    fishLight(fctx, sp, L);
     return S;
+  }
+  // 입체: 그린 물고기 위에만 빛을 얹는다 — 위에서 비치는 햇빛, 둥근 몸의 그늘, 젖은 비늘의 반짝임, 등쪽 가장자리 빛
+  function fishLight(c, sp, L) {
+    const tall = sp === "angel" || sp === "yellowtang";
+    c.save();
+    c.globalCompositeOperation = "source-atop";
+    let g = c.createRadialGradient(L * 0.12, -L * 0.16, L * 0.02, L * 0.02, 0, L * (tall ? 0.62 : 0.5));
+    g.addColorStop(0, "rgba(255, 248, 230, 0.75)");
+    g.addColorStop(0.35, "rgba(255, 240, 215, 0.12)");
+    g.addColorStop(0.68, "rgba(0, 0, 0, 0.28)");
+    g.addColorStop(1, "rgba(0, 10, 20, 0.75)");
+    c.fillStyle = g; c.fillRect(-L, -L, L * 2, L * 2);
+    g = c.createLinearGradient(0, -L * 0.5, 0, L * 0.5);             // 배 쪽은 물빛 그늘
+    g.addColorStop(0, "rgba(255, 255, 255, 0)"); g.addColorStop(0.55, "rgba(0, 0, 0, 0)"); g.addColorStop(1, "rgba(0, 30, 40, 0.45)");
+    c.fillStyle = g; c.fillRect(-L, -L, L * 2, L * 2);
+    g = c.createLinearGradient(L * 0.45, 0, -L * 0.7, 0);            // 꼬리 쪽으로 갈수록 살짝 멀어지는 느낌
+    g.addColorStop(0, "rgba(0, 0, 0, 0)"); g.addColorStop(1, "rgba(0, 20, 30, 0.3)");
+    c.fillStyle = g; c.fillRect(-L, -L, L * 2, L * 2);
+    c.globalCompositeOperation = "source-over";
+    c.fillStyle = "rgba(255, 255, 255, 0.7)";                        // 반짝이는 점
+    c.beginPath(); c.ellipse(L * 0.16, -L * (tall ? 0.2 : 0.14), L * 0.06, L * 0.022, -0.35, 0, Math.PI * 2); c.fill();
+    c.restore();
   }
   function fishShape(c, sp, L, wag) {
     const K = [50, 34, 34];
