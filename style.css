@@ -1350,3 +1350,45 @@ body { background:
 #screen-title .subtitle { color: rgba(238, 214, 176, 0.9); }
 .btn-primary { box-shadow: inset 0 1px 0 rgba(255, 244, 225, 0.35), inset 0 -12px 20px rgba(90, 150, 255, 0.1), 0 14px 34px -14px rgba(60, 120, 255, 0.5); }
 @media (prefers-reduced-motion: reduce) { #sun i, #sun::before { animation: none; opacity: 0.6; } }
+
+/* =====================================================================================================
+   2026-12-10 따뜻한 바다: 차가운 네이비 → 햇살이 닿는 청록 바다. 위는 민트빛 물빛, 아래로 갈수록 깊은 바다색.
+   ===================================================================================================== */
+:root {
+  --gold: #a6e3d1; --gold-soft: rgba(166, 227, 209, 0.14); --gold-glow: rgba(120, 220, 195, 0.32);
+  --line: rgba(190, 235, 220, 0.22);
+  --pane: linear-gradient(162deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.014) 42%), rgba(14, 58, 72, 0.5);
+  --edge-glow: linear-gradient(90deg, rgba(130, 230, 205, 0), rgba(160, 238, 215, 0.75), rgba(130, 230, 205, 0));
+}
+body { background:
+    radial-gradient(ellipse 60% 32% at 50% -6%, rgba(255, 224, 180, 0.2) 0%, rgba(255, 224, 180, 0) 70%),
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(140, 230, 205, 0.3) 0%, rgba(80, 190, 175, 0.1) 45%, rgba(30, 110, 110, 0) 75%),
+    radial-gradient(ellipse 90% 40% at 50% 112%, rgba(130, 90, 70, 0.14) 0%, rgba(0, 0, 0, 0) 70%),
+    radial-gradient(ellipse 120% 80% at 50% 120%, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 70%),
+    linear-gradient(180deg, #1f6468 0%, #17505c 26%, #10394c 56%, #0a2436 82%, #071a28 100%);
+  background-color: #071a28; background-attachment: fixed; }
+#silk path { stroke: rgb(200, 245, 230); }
+
+/* 유리 단추·판·마이크의 푸른 빛 → 민트빛 */
+.btn-primary { background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 55%), rgba(120, 210, 190, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 225, 0.35), inset 0 -12px 20px rgba(110, 220, 195, 0.1), 0 14px 34px -14px rgba(60, 190, 165, 0.5); }
+.btn-primary:hover { background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.05) 55%), rgba(130, 220, 200, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 244, 225, 0.42), inset 0 -12px 20px rgba(110, 220, 195, 0.16), 0 18px 40px -14px rgba(70, 200, 175, 0.65); }
+body .card { border-color: rgba(200, 240, 228, 0.14); }
+body .choice { border-color: rgba(200, 240, 228, 0.13); }
+body .choice:hover { border-color: rgba(200, 245, 230, 0.32); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 26px 50px -28px rgba(60, 200, 170, 0.55); }
+body .choice:hover .choice-label { text-shadow: 0 0 22px rgba(160, 235, 215, 0.45); }
+.mic { background:
+    radial-gradient(circle at 50% 55%, rgba(255, 255, 255, 0) 58%, rgba(170, 235, 220, 0.08) 76%, rgba(220, 250, 240, 0.18) 99%),
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 22%), rgba(30, 110, 110, 0.16);
+  box-shadow: 0 30px 60px -30px rgba(50, 190, 165, 0.55); }
+@keyframes breathe { 50% { transform: scale(1.04); box-shadow: 0 30px 70px -26px rgba(70, 210, 180, 0.7); } }
+.song-play { background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 30%), rgba(120, 210, 190, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 16px 34px -14px rgba(60, 190, 165, 0.6); }
+.progress-fill { background: linear-gradient(90deg, rgba(166, 227, 209, 0.35), #dff7ee); box-shadow: 0 0 12px rgba(140, 230, 205, 0.6); }
+.stepper li.done i { background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.9) 0 14%, rgba(255, 255, 255, 0) 32%), radial-gradient(circle at 50% 60%, #d8f5ec 0%, #8fd6c3 80%);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.4), 0 2px 6px -1px rgba(110, 210, 185, 0.55); }
+.lang-menu .lang-pick { background: rgba(10, 40, 50, 0.95); }
+/* 글 뒤를 받치던 짙은 네이비 얼룩 → 바다색에 녹아드는 옅은 청록 그늘 */
+.result > .card.result-main, .card.listen {
+  background: radial-gradient(ellipse 60% 55% at 50% 46%, rgba(8, 40, 50, 0.32), rgba(8, 40, 50, 0.12) 60%, rgba(8, 40, 50, 0) 78%); }
