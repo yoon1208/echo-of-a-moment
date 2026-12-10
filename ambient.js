@@ -41,6 +41,7 @@
   // 음표는 낱말과 따로, 더 많이 그러나 희미하게 (낱말이 먼저 읽히도록 빛 번짐 없이)
   const GLYPHS = ["♪", "♩", "♫", "♬", "♪", "♩", "𝄞", "♭", "♯", "♮"];   // 맥 기본 글꼴로 그려지는 것만 (□ 로 깨지지 않게)
   const NOTE_ALPHA = [0.05, 0.13];
+  const FEEL_C = [226, 238, 242];   // 감정 건지기 낱말 한 색 (style.css .sunk 와 같은 색)
   const IVORY = [242, 236, 226];   // 따뜻한 진주빛 (2026-12-10 햇빛·힐링)   // 진주빛 (2026-12-10 유리·비눗방울 디자인: 금빛 → 달빛 파랑)
   const GOLD = [232, 208, 172];    // 햇빛 받은 모래빛
 
@@ -194,12 +195,12 @@
     const live = words.filter((w) => w && w.feel && w.text);
     const shown = new Set(live.map((w) => w.text));
     const free = live.length >= POOL_SHOW ? [] : pool.filter((t) => !shown.has(t));
-    const size = rand(18, 30);
+    const size = 26;   // 모두 같은 크기 (화면의 .sunk 낱말과 같게)
     const life = rand(16000, 26000);
     return {
       text: free.length ? pick(free) : "", ...roomyPlace(live),
-      vx: rand(0.004, 0.01), vy: rand(-0.003, 0.002), size, color: Math.random() < 0.4 ? GOLD : IVORY,
-      peak: rand(0.42, 0.62), born: performance.now() - (scatter ? rand(0, life * 0.6) : 0), life, sway: rand(0, Math.PI * 2),
+      vx: rand(0.004, 0.01), vy: rand(-0.003, 0.002), size, color: FEEL_C,   // 감정 낱말은 한 색·같은 선명함 (헷갈리지 않게, 2026-12-10)
+      peak: 0.8, born: performance.now() - (scatter ? rand(0, life * 0.6) : 0), life, sway: rand(0, Math.PI * 2),
       mine: false, feel: true,
     };
   }
@@ -316,15 +317,16 @@
       w.x += w.vx * dt;
       w.y += w.vy * dt;
       // 천천히 나타났다가, 머물다가, 흩어진다
-      const fade = age < 0.25 ? age / 0.25 : age > 0.7 ? (1 - age) / 0.3 : 1;
+      const fade = w.feel ? (age < 0.06 ? age / 0.06 : age > 0.94 ? (1 - age) / 0.06 : 1)   // 감정 낱말은 거의 내내 같은 선명함
+        : age < 0.25 ? age / 0.25 : age > 0.7 ? (1 - age) / 0.3 : 1;
       const a = w.peak * fade * fade * (w.mine ? 1 : w.feel ? 1 - quiet * 0.8 : intensity);
       w.ha = 0;
       if (a < 0.01 || !w.text) continue;
       const y = w.y + Math.sin(t * 0.0004 + w.sway) * 6;
       // 영어는 기울인 세리프로 조금 작게 — 한글 낱말과 같은 무게로 보이게
       ctx.font = isLatin(w.text) ? `italic ${Math.round(w.size * 0.9)}px ${serif}` : `${w.size}px ${serif}`;
-      ctx.shadowColor = rgba(w.color, Math.min(1, a * 1.6));
-      ctx.shadowBlur = w.size * (w.mine ? 1.1 : w.feel ? 0.7 : 0.35);
+      ctx.shadowColor = w.feel ? `rgba(170, 220, 235, ${0.35 * fade})` : rgba(w.color, Math.min(1, a * 1.6));
+      ctx.shadowBlur = w.feel ? 14 : w.size * (w.mine ? 1.1 : 0.35);
       ctx.fillStyle = rgba(w.color, a);
       ctx.fillText(w.text, w.x, y);
       if (w.feel) { w.ha = a; w.hy = y; w.hw = ctx.measureText(w.text).width; }   // 눌렀는지 알아보기 위한 자리

@@ -1572,20 +1572,42 @@ init();
   if (!svg) return;
   const NS = "http://www.w3.org/2000/svg";
   const lerp = (a, b, t) => a + (b - a) * t;
-  const ribbon = (cls, n, f) => {
+  const ribbons = [];
+  const ribbon = (cls, n, f, sp) => {
     const g = document.createElementNS(NS, "g");
     g.setAttribute("class", cls);
+    const paths = [];
     for (let i = 0; i <= n; i++) {
-      const t = i / n, p = f(t);
+      const t = i / n;
       const path = document.createElementNS(NS, "path");
-      path.setAttribute("d", `M${p[0]} ${p[1]} C${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}`);
       path.setAttribute("stroke-opacity", (0.25 + 0.75 * Math.sin(Math.PI * t)).toFixed(2));   // 가운데 가닥이 가장 밝게
       g.appendChild(path);
+      paths.push([path, t]);
     }
     svg.appendChild(g);
+    ribbons.push({ f, paths, sp });
   };
+  // 잔잔한 물결 (2026-12-10): 두 조절점이 서로 다른 박자로 천천히 오르내리고, 가닥마다 조금씩 늦게 따라와 물결이 번져 간다
   // 왼쪽 아래에서 솟아 오른쪽으로 비틀려 흐르는 큰 리본
-  ribbon("silk-a", 46, (t) => [-120, lerp(820, 900, t), 380, lerp(560, 980, t), lerp(980, 760, t), lerp(820, 300, t), 1560, lerp(330, 560, t)]);
+  ribbon("silk-a", 46, (t, w1, w2) => [-120, lerp(820, 900, t) + w2 * 10, 380, lerp(560, 980, t) + w1 * 60, lerp(980, 760, t), lerp(820, 300, t) - w2 * 55, 1560, lerp(330, 560, t) + w1 * 18], 1);
   // 오른쪽 위에서 내려오는 작은 리본
-  ribbon("silk-b", 34, (t) => [lerp(640, 760, t), -80, 980, lerp(140, 330, t), 1180, lerp(-20, 260, t), 1560, lerp(280, 470, t)]);
+  ribbon("silk-b", 34, (t, w1, w2) => [lerp(640, 760, t), -80, 980 + w2 * 30, lerp(140, 330, t) + w1 * 40, 1180, lerp(-20, 260, t) - w2 * 35, 1560, lerp(280, 470, t) + w1 * 14], 0.8);
+  const draw = (ms) => {
+    const T = ms / 1000;
+    for (const r of ribbons) {
+      for (const [path, t] of r.paths) {
+        const w1 = Math.sin(T * 0.32 * r.sp + t * 1.6), w2 = Math.sin(T * 0.21 * r.sp + 1.3 + t * 2.2);
+        const p = r.f(t, w1, w2).map((v) => v.toFixed(1));
+        path.setAttribute("d", `M${p[0]} ${p[1]} C${p[2]} ${p[3]} ${p[4]} ${p[5]} ${p[6]} ${p[7]}`);
+      }
+    }
+  };
+  draw(0);
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let last = 0;
+  const loop = (ms) => {
+    if (ms - last > 40 && !document.hidden) { draw(ms); last = ms; }   // 초당 25번이면 충분히 부드럽다
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
 })();
